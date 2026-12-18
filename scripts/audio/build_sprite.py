@@ -6,11 +6,12 @@ src/data/audio-map.json (schema v2) with exact per-chunk [start, end] timings.
 Usage: python scripts/audio/build_sprite.py --level 1
 
 Why chunks: a whole HSK level decoded to floating-point PCM is up to ~143 MB
-for HSK 6. Chunks stay <= 240 s and <= 300 clips, so the browser decodes at
-most ~23 MB at a time and the first tap on any level only fetches a small file.
+for HSK 6. Chunks stay <= 120 s and <= 150 clips, so the browser decodes at
+most ~11.5 MB at a time, the first tap on any level fetches a small file and a
+long decode is less likely to fail on a phone.
 
 Timeline: each clip is decoded to mono 24 kHz PCM, lightly trimmed, padded with
-120 ms silence on both sides, grouped into chunks in word-id order, then each
+80 ms silence on both sides, grouped into chunks in word-id order, then each
 chunk is concatenated and encoded once at 64 kbps mono. The silence padding
 absorbs MP3 encoder delay, so speech never gets clipped.
 Requires: imageio-ffmpeg, numpy.
@@ -37,13 +38,13 @@ VOICE = "zh-CN-XiaoxiaoNeural"
 
 LEVEL_RANGES = {1: (1, 300), 2: (301, 500), 3: (501, 1000), 4: (1001, 2000), 5: (2001, 3600), 6: (3601, 5400)}
 SR = 24_000
-PAD_SEC = 0.12
+PAD_SEC = 0.08
 PAD = int(SR * PAD_SEC)
 TRIM_MARGIN = int(SR * 0.03)   # keep 30 ms around first/last audible sample
 SILENCE_LEVEL = 150            # ~ -46 dBFS; low enough for soft consonants
 BITRATE = "64k"
-MAX_CHUNK_SECONDS = 240.0
-MAX_CHUNK_CLIPS = 300
+MAX_CHUNK_SECONDS = 120.0
+MAX_CHUNK_CLIPS = 150
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 

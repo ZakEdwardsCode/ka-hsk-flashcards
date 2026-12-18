@@ -7,7 +7,7 @@ Usage:
   python scripts/audio/validate_audio.py --allow-partial
 
 Checks chunk files, id coverage (each word exactly once, in order), chunk size
-limits (≤ 300 clips and ≤ ~240 s), monotonic [start, end] timings inside each
+limits (≤ 150 clips and ≤ 120 s), monotonic [start, end] timings inside each
 chunk, decoded duration, waveform energy of every clip, and that no stale
 single-file sprites or unreferenced MP3s remain.
 """
@@ -29,8 +29,8 @@ PUBLIC = ROOT / "public"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 SR = 24_000
 LEVEL_RANGES = {1: (1, 300), 2: (301, 500), 3: (501, 1000), 4: (1001, 2000), 5: (2001, 3600), 6: (3601, 5400)}
-MAX_CHUNK_CLIPS = 300
-MAX_CHUNK_TIMELINE_SEC = 240.1   # 240 s PCM + rounding of millisecond timings
+MAX_CHUNK_CLIPS = 150
+MAX_CHUNK_TIMELINE_SEC = 120.1   # 120 s PCM + rounding of millisecond timings
 
 
 def decode(path: Path) -> np.ndarray:
