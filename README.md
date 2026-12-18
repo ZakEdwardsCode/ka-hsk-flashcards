@@ -6,6 +6,15 @@ smart retests and a daily streak.
 
 Open the app and a card is already waiting: **爱 ài — to love**.
 
+## Live app
+
+**https://ka-hsk-flashcards-4jntww.freebuff.site** — the permanent address for the app and for the
+installed iPhone home-screen icon. Publish every update to this same address (Freebuff Sites,
+production environment). Never share temporary preview links or unclaimed Vercel test deployments
+as the app link: they expire, and an icon added from one stops working when it does. An installed
+home-screen icon is tied to the address it was installed from, so moving an icon means removing it
+and adding it again from the new address.
+
 ## What is in the app
 
 - **All 5,400 official words through HSK 6** — hanzi, pinyin, English meaning and an example
@@ -197,7 +206,7 @@ buffer around 23 MB on a phone.
 ## Notes
 
 - Haptics use the Vibration API (Android Chrome and other supporting browsers). iPhones do not
-  expose vibration to web apps, even when installed to the Home Screen, so haptics are silent there;
+expose vibration to web apps, even when installed to the Home Screen, so haptics are silent there;
   the color halo, stamps, sparks and sound still react on every swipe.
 - When Clerk/Neon keys are absent, sign-in is hidden instead of faking an account; everything else
   works and saves locally. The installed iPhone app has its own storage, separate from Safari.
