@@ -3,10 +3,46 @@
 Natural Mandarin for all 5,400 HSK 3.0 words (levels 1–6), generated with
 Microsoft Edge neural TTS voice **zh-CN-XiaoxiaoNeural** at rate **-4%**.
 
+Edge TTS ignores SSML phonemes and reads bare hanzi with citation tones, so
+polyphonic characters (着, 得, 地, 了, 切, 冲 …) and neutral-tone particles get
+the wrong reading. `pronunciation-map.json` fixes this at the source: for the
+affected words, `generate_clips.py` speaks a checked alternative phrase
+(homophone swap, or a short carrier phrase that puts the character in the
+right context) and either uses it whole or cuts out the correct syllable using
+Edge `WordBoundary` events and an energy-valley split.
+
+## Pronunciation map
+
+`pronunciation-map.json` is checked in (242 entries) and keyed by word id:
+
+```json
+"1924": { "say": "着急啊", "take": { "label": "着急", "part": "first" } },
+"990": { "say": "孩子们", "take": { "label": "孩子", "part": "last" } },
+"302": { "say": "爱耗" }
+```
+
+- `say` — the text actually sent to TTS.
+- `take` — absent means use the whole `say` clip. Otherwise keep the event
+  named `label`, optionally only its `first` or `last` syllable.
+- Without `take.part`, a word is usually a homophone swap of the same length
+  and tones (e.g. 爱好 → 爱耗) so prosody and duration stay natural.
+- Neutral-tone particles (的, 地, 得, 了, 着, 过, 吗, 吧, 啊, 呢, 们, 子, 头 …)
+  are cut from carrier phrases.
+- Neutral syllables inside normal words and 一/不 tone sandhi are left to the
+  voice; the map only overrides readings the voice gets wrong. A few
+  polyphones with no common homophone (了 liǎo, 仔, 便 pián, 难 nàn, 着 zháo
+  in some compounds, …) are deliberately kept as-is.
+
+Rebuild the map (needs `pypinyin`):
+
+```bash
+/tmp/ttsenv/bin/python scripts/audio/build_pronunciation_map.py
+```
+
 ## Output (audio-map schema v2)
 
 - `public/audio/hsk-{level}-{part}.mp3` — 21 small MP3 chunks across the six
-  levels (mono, 24 kHz, 40 kbps, encoded once with `libmp3lame`). Every chunk
+  levels (mono, 24 kHz, 64 kbps, encoded once with `libmp3lame`). Every chunk
   holds **≤ 300 clips and ≤ 240 s** of audio:
   - HSK 1: 1 part · HSK 2: 1 part · HSK 3: 2 parts · HSK 4: 4 parts ·
     HSK 5: 6 parts · HSK 6: 7 parts.
@@ -36,11 +72,15 @@ only the chunk that holds the requested word, keeps just that one chunk cached,
 and `preloadLevel(level)` warms a level's first chunk only when no chunk of that
 level is cached (so repeated card changes never evict the active chunk).
 
+The service worker caches `/audio/` under a versioned cache name. Bump
+`CACHE_VERSION` in `public/sw.js` whenever the audio changes so installed apps
+drop old clips.
+
 ## Reproduce
 
 ```bash
 python3 -m venv /tmp/ttsenv
-/tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy
+/tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy pypinyin
 bash scripts/audio/build_all.sh          # resumable; clips cached by word id
 /tmp/ttsenv/bin/python scripts/audio/validate_audio.py
 ```
@@ -53,19 +93,26 @@ Or one level at a time:
 ```
 
 `scripts/audio-work/` holds checkpoints, logs and temporary PCM and is
-gitignored. Re-running `generate_clips.py` only fetches missing or broken
-clips. `build_sprite.py` waits until every clip for a level exists, chunks the
-level by padded duration (≤ 240 s) and clip count (≤ 300), atomically replaces
-that level's chunk files + manifest entry, and removes any stale part files or
-old single-file `hsk-{level}.mp3` sprite. `--max-seconds` / `--max-clips` can
-override the limits for experiments.
+gitignored; raw clips live in `scripts/audio-work/clips-v3/` (v3 = pronunciation
+map + carriers). Re-running `generate_clips.py` only fetches missing or broken
+clips (`--out DIR` writes elsewhere, `--force` refetches). `build_sprite.py`
+waits until every clip for a level exists, chunks the level by padded duration
+(≤ 240 s) and clip count (≤ 300), atomically replaces that level's chunk files
++ manifest entry, and removes any stale part files or old single-file
+`hsk-{level}.mp3` sprite. `--max-seconds` / `--max-clips` can override the
+limits for experiments.
 
 ## Scripts
 
-- `generate_clips.py` — async edge-tts fetch with retries, validation and
-  per-level progress logs.
+- `build_pronunciation_map.py` — scans the word list with `pypinyin`, picks
+  homophone swaps / carrier phrases for problem readings and writes
+  `pronunciation-map.json`. Needs `pypinyin` (not needed at build time; the
+  JSON is checked in).
+- `generate_clips.py` — async edge-tts fetch with retries, pronunciation-map
+  handling, `WordBoundary` carrier cutting, validation and per-level progress
+  logs. Requests `WordBoundary` events and retries on missing events.
 - `build_sprite.py` — decodes cached clips to PCM, trims, pads, groups into
-  chunks, encodes one MP3 per chunk and updates the v2 manifest.
+  chunks, encodes one 64 kbps MP3 per chunk and updates the v2 manifest.
 - `validate_audio.py` — checks chunk files, ids and ordering, ≤ 300 clips and
   ≤ 240 s limits per chunk, monotonic timings, decoded duration, waveform
   energy of every clip, absence of old single-file sprites, and that no

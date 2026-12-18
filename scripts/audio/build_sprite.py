@@ -11,7 +11,7 @@ most ~23 MB at a time and the first tap on any level only fetches a small file.
 
 Timeline: each clip is decoded to mono 24 kHz PCM, lightly trimmed, padded with
 120 ms silence on both sides, grouped into chunks in word-id order, then each
-chunk is concatenated and encoded once at 40 kbps mono. The silence padding
+chunk is concatenated and encoded once at 64 kbps mono. The silence padding
 absorbs MP3 encoder delay, so speech never gets clipped.
 Requires: imageio-ffmpeg, numpy.
 """
@@ -31,7 +31,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 WORDS_PATH = ROOT / "src/data/hsk-words.json"
 MANIFEST_PATH = ROOT / "src/data/audio-map.json"
-CLIPS_DIR = ROOT / "scripts/audio-work/clips"
+CLIPS_DIR = ROOT / "scripts/audio-work/clips-v3"
 AUDIO_DIR = ROOT / "public/audio"
 VOICE = "zh-CN-XiaoxiaoNeural"
 
@@ -41,7 +41,7 @@ PAD_SEC = 0.12
 PAD = int(SR * PAD_SEC)
 TRIM_MARGIN = int(SR * 0.03)   # keep 30 ms around first/last audible sample
 SILENCE_LEVEL = 150            # ~ -46 dBFS; low enough for soft consonants
-BITRATE = "40k"
+BITRATE = "64k"
 MAX_CHUNK_SECONDS = 240.0
 MAX_CHUNK_CLIPS = 300
 
