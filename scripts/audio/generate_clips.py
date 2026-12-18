@@ -102,6 +102,37 @@ def _find_event(events: list[dict], label: str) -> dict:
     raise RuntimeError(f"word boundary {label!r} not found in {[e.get('text') for e in events]}")
 
 
+def _valley_end(pcm, start: float, end: float, hi: float) -> float:
+    """End a single-syllable cut at the quiet gap before the next syllable.
+
+    Looks at the last part of the target span for an energy minimum that is at
+    least ~7 dB below the span median (a stop closure or the tail of a coda).
+    Returns `hi` unchanged when no clear gap exists, so voiced continuations
+    (e.g. 冲 before 你) are not cut short.
+    """
+    import numpy as np
+
+    win, hop = int(0.025 * SR), int(0.005 * SR)
+    a = int(round((start + 0.45 * max(0.0, hi - start)) * SR))
+    b = int(round(hi * SR))
+    if b - a < win * 4:
+        return hi
+    rms, centers = [], []
+    cursor = a
+    while cursor + win <= b:
+        frame = pcm[cursor:cursor + win]
+        rms.append(float(np.sqrt(np.mean(frame * frame))))
+        centers.append((cursor + win / 2) / SR)
+        cursor += hop
+    if len(rms) < 4:
+        return hi
+    median = float(np.median(rms))
+    idx = int(np.argmin(rms))
+    if median <= 0.0 or rms[idx] > 0.45 * median:
+        return hi
+    return min(hi, centers[idx] + 0.02)
+
+
 def _valley_split(pcm, start: float, end: float) -> float:
     """Find the quietest point between the two syllables of a spoken span.
 
@@ -144,38 +175,70 @@ def _valley_split(pcm, start: float, end: float) -> float:
 
 
 def _cut_carrier(audio: bytes, events: list[dict], take: dict) -> bytes:
-    """Slice the target syllable out of a carrier phrase using its boundary."""
+    """Slice the target word or syllable out of a carrier phrase.
+
+    Edge word-boundary timestamps run ahead of the audible audio: the first
+    word is always reported at ~0.10 s while the first sound lands near
+    0.19-0.20 s. The lead varies a little per utterance, so measure it from
+    the utterance itself before trusting any boundary. Without this shift the
+    cut lands mid-sound and the clip ends with a hard click.
+    """
     import numpy as np
 
     pcm = _decode_pcm(audio)
+    audible = np.flatnonzero(np.abs(pcm) > 0.004)
+    ordered = sorted(events, key=lambda e: int(e["offset"]))
+    lead = (audible[0] / SR - int(ordered[0]["offset"]) / 1e7) if audible.size else 0.09
+    lead = min(max(lead, 0.0), 0.16)
+
     event = _find_event(events, str(take["label"]))
-    start = int(event["offset"]) / 1e7
+    start = int(event["offset"]) / 1e7 + lead
     end = start + int(event["duration"]) / 1e7
+    following = sorted(
+        int(e["offset"]) / 1e7 + lead for e in ordered if int(e["offset"]) > int(event["offset"])
+    )
     part = take.get("part")
     if part:
         split = _valley_split(pcm, start, end)
         if part == "first":
-            lo, hi = start - 0.02, split
+            lo, hi = start - 0.03, split + 0.015
         elif part == "last":
-            lo, hi = split, end + 0.03
+            lo, hi = split - 0.015, end + 0.04
         else:
             raise RuntimeError(f"unknown take.part {part!r}")
     else:
-        lo, hi = start - 0.02, end + 0.03
+        lo, hi = start - 0.03, end + 0.04
+        if following:
+            # A single syllable that is not the last word of the carrier can
+            # run straight into the next syllable (着 in 看着办, 得 in 得走了).
+            # Never read past the next word's start, and when the neighbour
+            # starts with a stop or affricate, end at the quiet closure before
+            # it instead of clipping the vowel or dragging the next onset in.
+            hi = min(hi, following[0] - 0.01)
+            if take.get("valley_end"):
+                hi = min(hi, _valley_end(pcm, start, end, hi))
     lo = max(0.0, lo)
     hi = min(pcm.size / SR, hi)
     a, b = int(round(lo * SR)), int(round(hi * SR))
     segment = pcm[a:b]
     if segment.size < int(0.05 * SR):
         raise RuntimeError(f"carrier slice too short ({segment.size} samples)")
-    # Edge sometimes returns digital silence right at the cut; trim it here so
-    # the extract never carries a clipped consonant in from the neighbour.
+    # Trim only the digital silence at the edges; never cut into the sound.
     active = np.flatnonzero(np.abs(segment) > 0.004)
     if active.size == 0:
         raise RuntimeError("carrier slice is silent")
     trim_head = max(0, int(active[0]) - int(0.02 * SR))
-    trim_tail = min(segment.size, int(active[-1]) + int(0.03 * SR))
-    return _encode_mp3(segment[trim_head:trim_tail])
+    trim_tail = min(segment.size, int(active[-1]) + int(0.035 * SR))
+    segment = segment[trim_head:trim_tail].astype(np.float32).copy()
+    # Soft edges: no clicks, and a longer fade-out so a final nasal or vowel
+    # tail never stops at full level.
+    fade_in = min(int(0.008 * SR), segment.size // 4)
+    fade_out = min(int(0.018 * SR), segment.size // 3)
+    if fade_in > 1:
+        segment[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
+    if fade_out > 1:
+        segment[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
+    return _encode_mp3(segment)
 
 
 async def _fetch(edge_tts, text: str, voice: str, rate: str, boundary: str):
