@@ -15,6 +15,19 @@ as the app link: they expire, and an icon added from one stops working when it d
 home-screen icon is tied to the address it was installed from, so moving an icon means removing it
 and adding it again from the new address.
 
+### Automatic cloud backup
+
+Progress is backed up to the cloud automatically while you play — no account and no keys. Each
+device gets a recovery code (`KA-XXXX-XXXX-XXXX`) shown in **You → Cloud backup**. The app saves
+your cards, streak and stats to the site's D1 database right after every answer (and when you
+leave the app). If the home-screen icon or phone is lost, install the app from the same address
+and tap **Restore progress** in the You tab, then enter your code. Keep the code somewhere safe.
+
+Only a SHA-256 hash of the code is stored in the database (`ka_backups` table, created on first
+use). The code is the only key to the backup, so anyone with the code can restore it — treat it
+like a password. On other hosts without a D1 `DB` binding the API returns 503 and the app simply
+keeps saving on the device, with the backup card hidden.
+
 ## What is in the app
 
 - **All 5,400 official words through HSK 6** — hanzi, pinyin, English meaning and an example
@@ -43,6 +56,9 @@ and adding it again from the new address.
   Add to Home Screen, then Add. On Android/Chrome, tap **Install app**. The installed app opens
   full screen with the Kǎ icon. On iPhone it keeps its own card progress, separate from Safari, so
   install first and keep learning inside the app.
+- **Automatic cloud backup** — every guest device gets a recovery code in **You → Cloud
+  backup**. Answers upload in the background to the site's D1 database, and **Restore progress**
+  brings everything back on a new icon or phone. No sign-in or extra keys needed.
 - **Local-first accounts** — you can play immediately as a guest (saved in `localStorage`). When
   Clerk keys are configured, sign in with Google or Apple to sync your whole bank, streak and stats
   across devices. Without keys the You tab simply shows that progress is saved on this device.
@@ -59,7 +75,7 @@ saved on the device.
 
 ```bash
 npm run typecheck          # strict TypeScript
-npm test                   # 62 progress/spaced-repetition rule tests
+npm test                   # 65 progress, spaced-repetition and backup-code tests
 npx vitest run --config scripts/audio/vitest.audio.config.mts   # 6 audio engine tests
 npm run build && npm start # production build
 ```
@@ -148,7 +164,9 @@ Full attribution is also shown in the app under **You → footer**.
 - **Motion** (`motion/react`) for the 3D flip, swipe physics, sheets and celebration.
 - **No chart or UI kit** — the interface, icons' compositions and charts are hand-built.
 - **Clerk 7** for optional OAuth (`src/proxy.ts`, `src/app/sso-callback`, `src/components/providers`).
-- **Neon serverless Postgres** for optional sync (`src/app/api/progress/route.ts`).
+- **Cloudflare D1** for automatic guest backup (`src/app/api/backup/route.ts`, binding `DB`,
+table `ka_backups`), and **Neon serverless Postgres** for optional signed-in sync
+(`src/app/api/progress/route.ts`).
 - **Web Audio** for gapless slices from chunked MP3 sprites, with `speechSynthesis` fallback and
   the iOS Audio Session API (`navigator.audioSession.type = "playback"`).
 - **Install guide** (`useInstall`, `InstallGuide`) for the home-screen flow on iOS and Chromium.
@@ -156,17 +174,17 @@ Full attribution is also shown in the app under **You → footer**.
 
 ```
 src/
-  app/                  layout, page, globals.css, /api/progress, /sso-callback
+  app/                  layout, page, globals.css, /api/backup, /api/progress, /sso-callback
   components/
     home/               Today tab: deck, 3D flashcard, level sheet, celebration
     bank/               Bank tab: search, filters, rows, word detail sheet
-    profile/            You tab: account card, streak, stats, chart, journey, settings
+    profile/            You tab: account card, backup card, streak, stats, chart, journey, settings
     providers/          local-first store + optional Clerk bridge + cloud sync
     AppShell.tsx        app frame, desktop editorial panel, three-tab dock
     Sheet.tsx           shared bottom sheet (portalled inside the app frame)
     Brand.tsx, CardMotif.tsx
   data/                 hsk-words.json (5,400 words), audio-map.json (chunk timings)
-  lib/                  progress.ts, vocab.ts, audio.ts, haptics.ts, useInstall.ts, theme.ts, storage.ts
+  lib/                  progress.ts, backup.ts, vocab.ts, audio.ts, haptics.ts, useInstall.ts, theme.ts, storage.ts
   scripts/
     data/fetch_vocab.py rebuild the trimmed word bank from the CC BY source
     audio/              generate clips, build chunked sprites, validate audio
@@ -209,6 +227,8 @@ buffer around 23 MB on a phone.
 expose vibration to web apps, even when installed to the Home Screen, so haptics are silent there;
   the color halo, stamps, sparks and sound still react on every swipe.
 - When Clerk/Neon keys are absent, sign-in is hidden instead of faking an account; everything else
-  works and saves locally. The installed iPhone app has its own storage, separate from Safari.
+  works and saves locally. The installed iPhone app has its own storage, separate from Safari, so
+  each has its own backup code — use **Restore progress** with the code from your main device to
+  bring progress into the other one (the backup updates after each answer).
 - The voice clips cover headwords. Example sentences are on the card for reading; the speaker
   button repeats the word.
