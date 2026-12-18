@@ -4,8 +4,10 @@
 Edge neural TTS reads a bare Chinese word in isolation. That is fine for most
 words, but it picks the wrong reading for many polyphonic characters (只 zhī,
 行 háng, 乐 yuè, ...) and reads single neutral-tone particles (的, 地, 得, 了,
-着, 过, 吗, ...) like full-tone syllables. This script builds a small map that
-tells generate_clips.py what to say for those words:
+着, 过, 吗, ...) like full-tone syllables. It also picks the wrong reading for
+a few characters even when pypinyin's first reading agrees with the word bank
+(差 chà, 倒 dào, 数 shù, ...). This script builds a small map that tells
+generate_clips.py what to say for those words:
 
   * homophone swaps: replace a polyphonic character with a common character
     that has exactly one reading, matching the pinyin in hsk-words.json.
@@ -187,11 +189,14 @@ PICKS: dict[tuple[str, str], str] = {
     ("椎", "zhui1"): "追",
 }
 
-# Words whose reading has no good single-character homophone, or neutral-tone
-# particles that only sound right after another syllable. The clip is cut out
-# of the spoken carrier phrase using Edge WordBoundary timings.
-#   part: "first" / "last" splits that boundary at its energy valley.
+# Words whose reading needs a carrier phrase because Edge reads the bare text
+# with the wrong tone/reading (neutral-tone particles and words, and 着凉):
+# the target is cut out of a natural spoken phrase using Edge WordBoundary
+# timings. 332 地 and 333 得 reuse the clean neutral "de" from 对的; 4486 嘛
+# reuses "ma" from 可以吗.   present: part: "first" / "last" splits the word
+# boundary at its energy valley.
 CARRIERS: dict[int, tuple[str, dict[str, str]]] = {
+    # single neutral-tone particles and readings with no plain homophone
     4: ("走吧", {"label": "吧"}),
     30: ("对的", {"label": "的"}),
     108: ("好了", {"label": "了"}),
@@ -199,18 +204,59 @@ CARRIERS: dict[int, tuple[str, dict[str, str]]] = {
     124: ("孩子们", {"label": "们"}),
     144: ("为什么呢", {"label": "呢"}),
     301: ("好啊", {"label": "啊"}),
-    332: ("慢慢地走", {"label": "地"}),
-    333: ("说得好", {"label": "得"}),
-    351: ("去过吗", {"label": "过"}),
-    490: ("看着书", {"label": "着"}),
-    990: ("孩子们", {"label": "孩子", "part": "last"}),
-    3147: ("木头啊", {"label": "木头", "part": "last"}),
+    332: ("对的", {"label": "的"}),  # 地 de — same neutral particle sound
+    333: ("对的", {"label": "的"}),  # 得 de — same neutral particle sound
+    351: ("去过", {"label": "过"}),
+    490: ("看着办", {"label": "着", "valley_end": True}),  # 办 starts with a stop closure
+    587: ("得走了", {"label": "得", "valley_end": True}),  # 走 starts with a stop closure
+    990: ("孩子", {"label": "孩子", "part": "last"}),
+    3147: ("木头", {"label": "木头", "part": "last"}),
     4412: ("好啦", {"label": "啦"}),
-    4486: ("好嘛", {"label": "嘛"}),
-    587: ("得走了", {"label": "得"}),
-    1924: ("着急啊", {"label": "着急", "part": "first"}),
-    2877: ("切开", {"label": "切开", "part": "first"}),
-    3779: ("冲你笑", {"label": "冲"}),
+    4486: ("可以吗", {"label": "吗"}),  # 嘛 ma — same neutral particle sound
+    1924: ("着急", {"label": "着急", "part": "first"}),  # 着 zháo
+    2877: ("切菜", {"label": "切菜", "part": "first"}),  # 切 qiē
+    3779: ("冲劲十足", {"label": "冲劲", "part": "first"}),  # 冲 chòng
+    # words whose final neutral syllable Edge reads with a full tone in isolation
+    450: ("在网上", {"label": "网上"}),  # 网上 at phrase end, no next-syllable bleed
+    591: ("这个好地方", {"label": "地方"}),
+    2213: ("她喜欢打扮", {"label": "打扮"}),
+    2970: ("我舍不得", {"label": "舍不得"}),
+    3649: ("打个比方", {"label": "比方"}),
+    4695: ("人家都去了", {"label": "人家"}),
+    132: ("你喜欢哪个", {"label": "哪个"}),
+    741: ("用筷子吃饭", {"label": "筷子"}),
+    # 着凉 zháoliáng — in isolation Edge reads zhuó/zhāo
+    3477: ("别着凉", {"label": "着凉"}),
+}
+
+# Single-character cards where Edge picks a different reading/tone than the
+# word bank even though pypinyin's first reading matches the word bank.
+# Checked acoustically against single-reading homophones (2026-12).
+SINGLE_OVERRIDES: dict[int, str] = {
+    551: "岔",   # 差 chà (Edge reads chā)
+    1141: "到",  # 倒 dào (Edge reads dǎo)
+    1356: "江",  # 将 jiāng (Edge reads jiàng)
+    1692: "树",  # 数 shù (Edge reads shǔ)
+    2719: "亮",  # 量 liàng (Edge reads liáng)
+    4934: "土",  # 吐 tǔ (Edge reads tù)
+    5256: "沾",  # 粘 zhān (Edge reads nián)
+    5275: "哲",  # 折 zhé (Edge reads shé)
+}
+
+# Words where an older homophone swap was harmful and Edge already reads the
+# plain word correctly (verified acoustically: 4 swaps changed another tone,
+# 4 neutralised a neutral syllable, 2 were identical to plain).
+KEEP_PLAIN: set[int] = {
+    158,   # 漂亮 piàoliang — 票亮 loses the neutral 亮
+    1111,  # 答应 dāying — 搭应 loses the neutral 应
+    1212,  # 父子 fùzǐ — 父紫 makes 父 fǔ
+    2108,  # 长处 chángchù — 常处 makes 处 chǔ
+    4066,  # 供应 gōngyìng — 供硬 makes 供 gòng
+    4221,  # 给予 jǐyǔ — plain already reads jǐyǔ
+    4283,  # 结实 jiēshi — 接实 loses the neutral 实
+    4855,  # 踏实 tāshi — plain already reads tāshi
+    5038,  # 相应 xiāngyìng — 相硬 makes 相 xiàng
+    5043,  # 相声 xiàngsheng — 象声 loses the neutral 声
 }
 
 # Multi-character words whose pypinyin context reading differs from the word
@@ -222,7 +268,7 @@ MULTI_OVERRIDES: dict[int, str] = {
 
 # Compound words that Edge reads correctly from context and that have no
 # common homophone (着急, 着火, 了解, 便宜, 挑战, 恶心, 理发, 灾难, 模样, 更换, ...)
-# are simply left unchanged.
+# are left unchanged; 着凉 was wrong and now uses CARRIERS.
 
 
 def main() -> int:
@@ -239,6 +285,17 @@ def main() -> int:
             say, take = CARRIERS[wid]
             out[str(wid)] = {"say": say, "take": take}
             stats["carrier"] += 1
+            continue
+
+        if wid in KEEP_PLAIN:
+            stats["keep_plain"] += 1
+            continue
+
+        if wid in SINGLE_OVERRIDES:
+            say = SINGLE_OVERRIDES[wid]
+            assert say != hanzi, wid
+            out[str(wid)] = {"say": say}
+            stats["single_override"] += 1
             continue
 
         if wid in MULTI_OVERRIDES:

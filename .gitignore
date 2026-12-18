@@ -14,3 +14,6 @@ scripts/audio-work
 scripts/__pycache__
 scripts/audio/__pycache__
 qa
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
