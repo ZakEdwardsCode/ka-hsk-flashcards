@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate every HSK 1–6 clip and build chunked sprites (<=240s, <=300 clips each). Resumable.
+# Generate every HSK 1–6 clip and build chunked sprites (<=120s, <=150 clips each). Resumable.
 # Long job: run with nohup (see scripts/audio/README.md).
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

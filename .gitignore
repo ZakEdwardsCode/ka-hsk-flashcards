@@ -12,4 +12,5 @@ next-env.d.ts
 scripts/.venv
 scripts/audio-work
 scripts/__pycache__
+scripts/audio/__pycache__
 qa
