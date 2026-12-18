@@ -1,0 +1,81 @@
+name: Prepare learning assets
+
+# Rebuilds the large generated files that are intentionally not hand-edited:
+#   src/data/hsk-words.json   (trimmed HSK 1–6 word bank, 5,400 words)
+#   src/data/audio-map.json   (chunk + clip timings)
+#   public/audio/*.mp3        (21 small Mandarin voice chunks)
+# It commits them back to main when they are missing or out of date.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-assets.yml"
+      - "scripts/data/fetch_vocab.py"
+      - "scripts/audio/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-assets
+  cancel-in-progress: false
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and trim HSK vocabulary
+        run: python scripts/data/fetch_vocab.py
+
+      - name: Install voice tools
+        run: |
+          python3 -m venv /tmp/ttsenv
+          /tmp/ttsenv/bin/python -m pip install --upgrade pip
+          /tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy
+
+      - name: Generate 5,400 Mandarin clips and chunked sprites
+        run: PY=/tmp/ttsenv/bin/python CONC=10 bash scripts/audio/build_all.sh
+
+      - name: Validate the word bank and audio bank
+        run: |
+          /tmp/ttsenv/bin/python scripts/audio/validate_audio.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          words = json.loads(Path("src/data/hsk-words.json").read_text(encoding="utf-8"))
+          audio = json.loads(Path("src/data/audio-map.json").read_text(encoding="utf-8"))
+          assert len(words) == 5400, len(words)
+          ids = {}
+          for level, entry in audio["levels"].items():
+              for chunk in entry["chunks"]:
+                  for key in chunk["clips"]:
+                      assert key not in ids, f"duplicate audio id {key}"
+                      ids[int(key)] = level
+          assert sorted(ids) == list(range(1, 5401)), "audio ids must cover 1..5400"
+          assert all(ids[w["id"]] == str(w["l"]) for w in words), "level mismatch"
+          print("Word bank + audio bank cover all 5,400 words.")
+          PY
+
+      - name: Commit generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/hsk-words.json src/data/audio-map.json public/audio
+          if git diff --cached --quiet; then
+            echo "Assets are already up to date."
+            exit 0
+          fi
+          git commit -m "chore: regenerate HSK word bank and Mandarin voice clips"
+          git push
