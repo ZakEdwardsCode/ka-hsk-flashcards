@@ -54,72 +54,105 @@ type Spark = {
   x: number;
   y: number;
   size: number;
-  bar?: boolean;
+  kind?: "dot" | "bar" | "star";
   rotate: number;
   duration: number;
   delay: number;
   color: string;
+  /** Starting vertical nudge; forgot embers hop up a little before dropping. */
+  lift?: number;
 };
 
-// Remembered: bright sparks that lift up and to the right.
+// Remembered: a bright upward burst of stars, confetti and gold dust.
 const GOT_SPARKS: Spark[] = [
-  { left: 52, top: 34, x: 54, y: -72, size: 10, rotate: 120, duration: 0.5, delay: 0, color: "#2e9b6b" },
-  { left: 44, top: 48, x: 96, y: -24, size: 7, bar: true, rotate: 70, duration: 0.46, delay: 0.02, color: "#edb93f" },
-  { left: 60, top: 28, x: 112, y: -92, size: 8, rotate: 200, duration: 0.56, delay: 0.03, color: "#0e5f49" },
-  { left: 50, top: 60, x: 132, y: 18, size: 6, rotate: 180, duration: 0.5, delay: 0.05, color: "#f4c34f" },
-  { left: 66, top: 46, x: 160, y: -44, size: 9, rotate: 220, duration: 0.52, delay: 0.01, color: "#2e9b6b" },
-  { left: 38, top: 36, x: 38, y: -108, size: 6, rotate: 140, duration: 0.54, delay: 0.04, color: "#f4c34f" },
-  { left: 58, top: 66, x: 84, y: 74, size: 7, bar: true, rotate: 240, duration: 0.5, delay: 0.06, color: "#0e5f49" },
-  { left: 70, top: 30, x: 70, y: -128, size: 5, rotate: 160, duration: 0.6, delay: 0.02, color: "#2e9b6b" },
-  { left: 46, top: 24, x: 24, y: -58, size: 5, rotate: 100, duration: 0.42, delay: 0.03, color: "#fffcf6" },
+  { left: 54, top: 40, x: 62, y: -86, size: 11, kind: "star", rotate: 90, duration: 0.5, delay: 0, color: "#2e9b6b" },
+  { left: 46, top: 52, x: 112, y: -48, size: 8, kind: "bar", rotate: 70, duration: 0.46, delay: 0.02, color: "#edb93f" },
+  { left: 61, top: 34, x: 128, y: -108, size: 9, kind: "dot", rotate: 160, duration: 0.52, delay: 0.02, color: "#0e5f49" },
+  { left: 52, top: 62, x: 148, y: 8, size: 7, kind: "star", rotate: 180, duration: 0.48, delay: 0.03, color: "#f4c34f" },
+  { left: 67, top: 48, x: 178, y: -58, size: 10, kind: "dot", rotate: 200, duration: 0.5, delay: 0.01, color: "#2e9b6b" },
+  { left: 40, top: 38, x: 40, y: -124, size: 7, kind: "bar", rotate: 140, duration: 0.5, delay: 0.03, color: "#f4c34f" },
+  { left: 58, top: 68, x: 96, y: 84, size: 8, kind: "dot", rotate: 240, duration: 0.46, delay: 0.04, color: "#0e5f49" },
+  { left: 70, top: 30, x: 72, y: -144, size: 6, kind: "star", rotate: 160, duration: 0.52, delay: 0.02, color: "#2e9b6b" },
+  { left: 47, top: 26, x: 20, y: -70, size: 6, kind: "dot", rotate: 100, duration: 0.42, delay: 0.02, color: "#fffcf6" },
+  { left: 64, top: 58, x: 164, y: 46, size: 6, kind: "bar", rotate: 210, duration: 0.48, delay: 0.04, color: "#2e9b6b" },
+  { left: 42, top: 56, x: 30, y: 36, size: 5, kind: "star", rotate: 120, duration: 0.44, delay: 0.03, color: "#edb93f" },
+  { left: 62, top: 26, x: 104, y: -140, size: 5, kind: "bar", rotate: 190, duration: 0.52, delay: 0.03, color: "#0e5f49" },
+  { left: 55, top: 44, x: 86, y: -30, size: 7, kind: "dot", rotate: 150, duration: 0.44, delay: 0.01, color: "#edb93f" },
 ];
 
-// Forgot it: heavier, warmer pieces that drop down and to the left.
+// Forgot it: heavier, warmer embers that hop once and drop down to the left.
 const FORGOT_SPARKS: Spark[] = [
-  { left: 48, top: 48, x: 48, y: 64, size: 9, rotate: 120, duration: 0.46, delay: 0, color: "#d0533f" },
-  { left: 56, top: 56, x: 88, y: 92, size: 7, bar: true, rotate: 80, duration: 0.5, delay: 0.02, color: "#db8a28" },
-  { left: 42, top: 58, x: 68, y: 38, size: 6, rotate: 180, duration: 0.42, delay: 0.04, color: "#d0533f" },
-  { left: 60, top: 40, x: 118, y: 128, size: 8, rotate: 200, duration: 0.54, delay: 0.03, color: "#c84223" },
-  { left: 48, top: 64, x: 36, y: 110, size: 5, rotate: 160, duration: 0.5, delay: 0.05, color: "#db8a28" },
-  { left: 38, top: 44, x: 54, y: 76, size: 6, rotate: 140, duration: 0.52, delay: 0.01, color: "#8a5a3a" },
+  { left: 48, top: 48, x: 64, y: 76, lift: -10, size: 10, kind: "dot", rotate: 120, duration: 0.46, delay: 0, color: "#d0533f" },
+  { left: 56, top: 56, x: 96, y: 104, lift: -8, size: 8, kind: "bar", rotate: 80, duration: 0.5, delay: 0.02, color: "#db8a28" },
+  { left: 42, top: 58, x: 74, y: 48, lift: -12, size: 7, kind: "dot", rotate: 180, duration: 0.44, delay: 0.03, color: "#d0533f" },
+  { left: 60, top: 40, x: 126, y: 140, lift: -14, size: 9, kind: "dot", rotate: 200, duration: 0.52, delay: 0.02, color: "#c84223" },
+  { left: 48, top: 64, x: 44, y: 118, lift: -6, size: 6, kind: "bar", rotate: 160, duration: 0.48, delay: 0.04, color: "#db8a28" },
+  { left: 38, top: 44, x: 58, y: 88, lift: -10, size: 7, kind: "star", rotate: 140, duration: 0.5, delay: 0.01, color: "#8a5a3a" },
+  { left: 64, top: 62, x: 142, y: 72, lift: -8, size: 6, kind: "dot", rotate: 220, duration: 0.48, delay: 0.04, color: "#d0533f" },
+  { left: 52, top: 34, x: 28, y: 138, lift: -12, size: 6, kind: "star", rotate: 110, duration: 0.52, delay: 0.03, color: "#db8a28" },
+  { left: 44, top: 52, x: 6, y: 58, lift: -6, size: 5, kind: "dot", rotate: 150, duration: 0.42, delay: 0.02, color: "#b93d2b" },
 ];
 
-const GOT_EASE: [number, number, number, number] = [0.18, 0.89, 0.32, 1];
-const FORGOT_EASE: [number, number, number, number] = [0.45, 0, 0.9, 0.62];
+const GOT_EASE: [number, number, number, number] = [0.16, 0.92, 0.3, 1];
+const FORGOT_EASE: [number, number, number, number] = [0.5, 0.02, 0.78, 0.5];
 
 function SwipeBurst({ dir, reduce }: { dir: 1 | -1; reduce: boolean }) {
   if (reduce) return null;
   const sparks = dir === 1 ? GOT_SPARKS : FORGOT_SPARKS;
+  const BadgeIcon = dir === 1 ? Check : RotateCcw;
 
   return (
     <div className={styles.burst} aria-hidden="true">
       <motion.span
         className={cn(
+          styles.burstFlash,
+          dir === 1 ? styles.burstFlashGot : styles.burstFlashForgot,
+        )}
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: [0, 0.9, 0], scale: [0.5, 1.28, 1.55] }}
+        transition={{ duration: 0.44, ease: "easeOut" }}
+      />
+      <motion.span
+        className={cn(
           styles.burstRing,
           dir === 1 ? styles.burstRingGot : styles.burstRingForgot,
         )}
-        initial={{ opacity: 0, scale: 0.86 }}
-        animate={{ opacity: [0, 0.8, 0], scale: [0.86, 1.12] }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: [0, 0.95, 0], scale: [0.8, 1.14] }}
+        transition={{ duration: 0.42, ease: "easeOut" }}
       />
+      {dir === 1 ? (
+        <motion.span
+          className={cn(styles.burstRing, styles.burstRingGot)}
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: [0, 0.7, 0], scale: [0.7, 1.26] }}
+          transition={{ duration: 0.48, delay: 0.04, ease: "easeOut" }}
+        />
+      ) : null}
+
       {sparks.map((spark, index) => (
         <motion.span
           key={index}
-          className={cn(styles.spark, spark.bar && styles.sparkBar)}
+          className={cn(
+            styles.spark,
+            spark.kind === "bar" && styles.sparkBar,
+            spark.kind === "star" && styles.sparkStar,
+          )}
           style={{
             left: `${spark.left}%`,
             top: `${spark.top}%`,
             width: spark.size,
-            height: spark.bar ? spark.size * 2.6 : spark.size,
+            height: spark.kind === "bar" ? spark.size * 2.6 : spark.size,
             background: spark.color,
+            zIndex: 4,
           }}
-          initial={{ x: 0, y: 0, scale: 0.4, opacity: 0, rotate: 0 }}
+          initial={{ x: 0, y: 0, scale: 0.3, opacity: 0, rotate: 0 }}
           animate={{
-            x: spark.x * dir,
-            y: spark.y,
-            scale: [0.4, 1.05, 0.5],
+            x: [0, spark.x * dir * 0.66, spark.x * dir],
+            y: [0, spark.lift ?? spark.y * 0.72, spark.y],
+            scale: dir === 1 ? [0.3, 1.2, 0.45] : [0.4, 1.05, 0.55],
             opacity: [0, 1, 0],
-            rotate: spark.rotate * dir,
+            rotate: [0, spark.rotate * dir],
           }}
           transition={{
             duration: spark.duration,
@@ -128,6 +161,22 @@ function SwipeBurst({ dir, reduce }: { dir: 1 | -1; reduce: boolean }) {
           }}
         />
       ))}
+
+      <motion.span
+        className={cn(
+          styles.burstBadge,
+          dir === 1 ? styles.burstBadgeGot : styles.burstBadgeForgot,
+        )}
+        initial={{ opacity: 0, scale: 0.2, y: dir === 1 ? 14 : -6 }}
+        animate={{
+          opacity: [0, 1, 1, 0],
+          scale: [0.2, 1.2, 1, 0.86],
+          y: dir === 1 ? [14, -10, -18, -34] : [0, 6, 12, 26],
+        }}
+        transition={{ duration: 0.48, ease: "easeOut" }}
+      >
+        <BadgeIcon size={25} strokeWidth={3} />
+      </motion.span>
     </div>
   );
 }
@@ -249,6 +298,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
   const [celebrationOpen, setCelebrationOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
   const [exiting, setExiting] = useState<ExitingCard | null>(null);
+
   const [lastResult, setLastResult] = useState<Answer | null>(null);
 
   const flippedRef = useRef(false);
@@ -312,7 +362,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
       () => {
         setExiting((cur) => (cur && cur.uid === uid ? null : cur));
       },
-      reduce ? 140 : 340,
+      reduce ? 140 : 560,
     );
     return () => window.clearTimeout(timer);
   }, [exiting, reduce]);
@@ -342,7 +392,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
     }
     if (levelOpen) return;
 
-    const delay = exitingRef.current ? 470 : 380;
+    const delay = exitingRef.current ? 600 : 400;
     const timer = window.setTimeout(() => {
       setCelebrationOpen(true);
       vibrate("goal", hapticsRef.current);
@@ -497,7 +547,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
     : 0;
   const exitDuration = reduce
     ? 0.12
-    : (exiting?.dir === 1 ? 0.28 : 0.33) * (1 - 0.18 * exitBoost);
+    : (exiting?.dir === 1 ? 0.36 : 0.42) * (1 - 0.2 * exitBoost);
 
   return (
     <>
@@ -549,6 +599,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
               </span>
             </span>
           </div>
+
           <div
             className={cn(styles.progressTrack, daily.met && styles.progressTrackMet)}
             role="progressbar"
@@ -655,59 +706,60 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
             )}
 
             {exiting ? (
-              <motion.div
-                key={exiting.uid}
-                className={styles.exitLayer}
-                aria-hidden="true"
-                initial={
-                  reduce
-                    ? { opacity: 1 }
-                    : {
-                        x: exiting.fromX,
-                        y: 0,
-                        rotate: exiting.fromX * 0.05,
-                        opacity: 1,
-                        scale: 1,
-                      }
-                }
-                animate={
-                  reduce
-                    ? { opacity: 0 }
-                    : exiting.dir === 1
-                      ? {
-                          // Remembered: a light, fast launch up and to the right.
-                          x: 640,
-                          y: -24,
-                          rotate: 17,
-                          opacity: 0,
-                          scale: 1.035,
-                        }
+              <>
+                <motion.div
+                  key={`exit-${exiting.uid}`}
+                  className={styles.exitLayer}
+                  aria-hidden="true"
+                  initial={
+                    reduce
+                      ? { opacity: 1 }
                       : {
-                          // Forgot it: a heavier drop down and to the left.
-                          x: -560,
-                          y: 28,
-                          rotate: -19,
-                          opacity: 0,
-                          scale: 0.94,
+                          x: exiting.fromX,
+                          y: 0,
+                          rotate: exiting.fromX * 0.045,
+                          scale: 1,
                         }
-                }
-                transition={
-                  reduce
-                    ? { duration: 0.12 }
-                    : {
-                        duration: exitDuration,
-                        ease: exiting.dir === 1 ? GOT_EASE : FORGOT_EASE,
-                      }
-                }
-              >
-                <CardSurface
-                  word={exiting.word}
-                  flipped={exiting.flipped}
-                  soundOn={state.settings.sound}
-                  snapshot
-                />
-                <SwipeBurst dir={exiting.dir} reduce={reduce} />
-              </motion.div>
+                  }
+                  animate={
+                    reduce
+                      ? { opacity: 0 }
+                      : exiting.dir === 1
+                        ? {
+                            // Remembered: a buoyant flick up and off to the right.
+                            // No opacity fade: the card stays fully visible as it flies off.
+                            x: [exiting.fromX, Math.max(exiting.fromX, 0) + 70, 700],
+                            y: [0, -30, -96],
+                            rotate: [exiting.fromX * 0.045, 9, 24],
+                            scale: [1, 1.075, 1.03],
+                          }
+                        : {
+                            // Forgot it: a heavier slip down and off to the left.
+                            x: [exiting.fromX, Math.min(exiting.fromX, 0) - 50, -640],
+                            y: [0, 26, 128],
+                            rotate: [exiting.fromX * 0.045, -11, -31],
+                            scale: [1, 0.985, 0.84],
+                          }
+                  }
+                  transition={
+                    reduce
+                      ? { duration: 0.12 }
+                      : {
+                          duration: exitDuration,
+                          ease: exiting.dir === 1 ? GOT_EASE : FORGOT_EASE,
+                        }
+                  }
+                >
+                  <CardSurface
+                    word={exiting.word}
+                    flipped={exiting.flipped}
+                    soundOn={state.settings.sound}
+                    snapshot
+                  />
+                </motion.div>
+                {/* Burst stays at the stage centre while the card flies away. */}
+                <SwipeBurst key={`burst-${exiting.uid}`} dir={exiting.dir} reduce={reduce} />
+              </>
             ) : null}
           </div>
         </section>
@@ -726,7 +778,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
               aria-label="Forgot it — I did not remember. Swipe left."
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <X size={15} strokeWidth={2.9} />
+                <X size={13} strokeWidth={3} />
               </span>
               <span className={styles.actionText}>Forgot it</span>
             </button>
@@ -739,7 +791,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
               aria-label="Remembered — I remember. Swipe right."
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <Check size={15} strokeWidth={2.9} />
+                <Check size={13} strokeWidth={3} />
               </span>
               <span className={styles.actionText}>Remembered</span>
             </button>
