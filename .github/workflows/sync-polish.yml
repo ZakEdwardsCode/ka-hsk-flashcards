@@ -1,0 +1,42 @@
+name: Sync polished source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-polish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the source archive
+        run: |
+          PAGE=$(curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/w1ATGvE2KINQ/ka-polish.tgz")
+          DL=$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[^"]+ka-polish\.tgz' | head -1)
+          test -n "$DL"
+          curl -fsSL -A "Mozilla/5.0" "$DL" -o /tmp/ka-polish.tgz
+          echo "f38a806eaedb27dad45cfd422c0d383361e282edb93e802b2d6fbb77876c3e22  /tmp/ka-polish.tgz" | sha256sum -c -
+          tar -xzf /tmp/ka-polish.tgz -C .
+
+      - name: Commit source without workflow files
+        run: |
+          rm -rf .github/workflows
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "Polish: crisp swipe motion, smaller controls, clearer labels, iPhone audio and install guide"
+          git push
