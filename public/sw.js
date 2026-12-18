@@ -4,7 +4,7 @@
  * Bump CACHE_VERSION whenever the shell contract or audio sprites change.
  */
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE = `ka-static-${CACHE_VERSION}`;
 const SHELL_CACHE = `ka-shell-${CACHE_VERSION}`;
 

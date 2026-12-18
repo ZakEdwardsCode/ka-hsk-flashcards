@@ -26,7 +26,8 @@
   flex-direction: column;
   overflow: hidden;
   background: transparent;
-  padding-top: env(safe-area-inset-top, 0px);
+  /* Always keep the header clear of the status bar / Dynamic Island. */
+  padding-top: calc(var(--safe-top) + 6px);
 }
 
 .content {
@@ -56,7 +57,7 @@
   flex: none;
   position: relative;
   z-index: 40;
-  padding: 8px 22px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 22px calc(12px + var(--safe-bottom));
   background: linear-gradient(to top, var(--bg) 58%, rgba(244, 239, 228, 0));
 }
 
@@ -156,6 +157,7 @@
 
   .frame {
     height: min(900px, calc(100dvh - 36px));
+    padding-top: 0;
     border: 1.5px solid var(--ink);
     border-radius: 40px;
     background-color: var(--bg);

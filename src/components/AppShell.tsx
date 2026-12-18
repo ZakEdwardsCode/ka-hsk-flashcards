@@ -126,7 +126,9 @@ export function AppShell() {
       <div className={styles.device}>
         <div id="ka-frame" className={styles.frame}>
           <div className={styles.content}>
-            <AnimatePresence mode="wait" initial={false}>
+            {/* No initial={false} here: it would also suppress the mount animations of
+                every motion child inside the tab (card entry, swipe exit, bursts). */}
+            <AnimatePresence mode="wait">
               <motion.div
                 key={tab}
                 className={styles.panel}
