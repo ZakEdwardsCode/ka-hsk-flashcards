@@ -70,6 +70,9 @@
   --app-width: 480px;
   --page-pad: 22px;
   --dock-height: 56px;
+  /* iPhone notch / Dynamic Island and home-indicator space. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   color-scheme: light;
 }
@@ -340,7 +343,7 @@ input:focus-visible,
   border-radius: 28px 28px 0 0;
   background: var(--surface);
   box-shadow: 0 -18px 50px -22px rgba(15, 24, 19, 0.5);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--safe-bottom);
 }
 
 .sheet-grip {

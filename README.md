@@ -12,7 +12,7 @@ Open the app and a card is already waiting: **爱 ài — to love**.
   sentence, in official list order. New learners start at word 1 and work all the way through.
 - **A real Mandarin voice** — every word has a natural `zh-CN-XiaoxiaoNeural` voice clip. Tap a card
   to hear it and reveal the meaning. No runtime voice API key is needed: audio is pre-generated
-  into 21 small MP3 chunks (about 22 MB total). On iPhone, the app claims a playback audio session
+  into 21 small MP3 chunks (about 35 MB total). On iPhone, the app claims a playback audio session
   so clips play even when the ring/silent switch is on, and unlocks audio on the first tap.
 - **Swipe to remember** — tap to flip and listen. Swipe right for **Remembered** (green), swipe
   left for **Forgot it** (red). Each choice has its own motion, color and spark burst; buttons and
@@ -122,6 +122,8 @@ OAuth credentials for both providers.
   published by the Center for Language Education and Cooperation (CLEC), 2025, in force from July
   2026. English definitions, examples, topic tags and derived fields belong to that dataset.
 - **Audio:** generated with Microsoft Edge neural TTS voice `zh-CN-XiaoxiaoNeural` at rate `-4%`.
+  Polyphonic characters and neutral-tone particles use the checked-in pronunciation map
+  (`scripts/audio/pronunciation-map.json`) so each word is read with the right sounds and tones.
   The generation scripts live in `scripts/audio/`. Edge TTS is an unofficial client for Microsoft's
   online voice service; for a commercial launch, regenerate the clips with a licensed Azure Speech
   voice using the same scripts (the clip cache makes this a drop-in change).
@@ -184,7 +186,7 @@ Locally:
 ```bash
 python3 scripts/data/fetch_vocab.py
 python3 -m venv /tmp/ttsenv
-/tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy
+/tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy pypinyin
 bash scripts/audio/build_all.sh          # resumable; clips cached by word id
 /tmp/ttsenv/bin/python scripts/audio/validate_audio.py
 ```

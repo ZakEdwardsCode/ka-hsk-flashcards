@@ -65,9 +65,9 @@ function CardTop({
             <i />
           </span>
         ) : soundOn ? (
-          <Volume2 size={15} strokeWidth={2.25} />
+          <Volume2 size={14} strokeWidth={2.25} />
         ) : (
-          <VolumeX size={15} strokeWidth={2.25} />
+          <VolumeX size={14} strokeWidth={2.25} />
         )}
       </span>
     </div>
@@ -136,7 +136,7 @@ export function CardSurface({
 
             <div className={styles.frontFoot}>
               <span className={styles.tapHint}>
-                <Sparkles size={14} strokeWidth={2.4} aria-hidden="true" />
+                <Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />
                 Tap to reveal &amp; hear
               </span>
             </div>
@@ -165,7 +165,7 @@ export function CardSurface({
 
             <div className={styles.backFoot}>
               <span className={styles.tapHint}>
-                <Volume2 size={13} strokeWidth={2.3} aria-hidden="true" />
+                <Volume2 size={12} strokeWidth={2.3} aria-hidden="true" />
                 Tap again to hear it
               </span>
             </div>
@@ -207,28 +207,30 @@ export function StudyCard({
   const [flipped, setFlipped] = useState(false);
   const reduce = useReducedMotion() ?? false;
   const x = useMotionValue(0);
-  const tilt = useTransform(x, [-280, -140, 0, 140, 280], [-11, -5.5, 0, 5.5, 11]);
-  const lift = useTransform(x, [-170, 0, 170], [1.03, 1, 1.03]);
+  const tilt = useTransform(x, [-300, -150, 0, 150, 300], [-13, -6.5, 0, 6.5, 13]);
+  const lift = useTransform(x, [-170, 0, 170], [1.045, 1, 1.045]);
 
-  const forgotOpacity = useTransform(x, [-120, -34, 0], [1, 0.84, 0]);
-  const forgotScale = useTransform(x, [-120, -34, 0], [1.04, 0.9, 0.7]);
-  const rememberedOpacity = useTransform(x, [0, 34, 120], [0, 0.84, 1]);
-  const rememberedScale = useTransform(x, [0, 34, 120], [0.7, 0.9, 1.04]);
-  const auraRemember = useTransform(x, [14, 120], [0, 1]);
-  const auraForgot = useTransform(x, [-120, -14], [1, 0]);
+  // Stamps pop in early, overshoot past full size, then sit proudly while the
+  // card is dragged further.
+  const forgotOpacity = useTransform(x, [-132, -72, -22, 0], [1, 1, 0.8, 0]);
+  const forgotScale = useTransform(x, [-132, -72, -22, 0], [1.13, 1.08, 0.74, 0.5]);
+  const rememberedOpacity = useTransform(x, [0, 22, 72, 132], [0, 0.8, 1, 1]);
+  const rememberedScale = useTransform(x, [0, 22, 72, 132], [0.5, 0.74, 1.08, 1.13]);
+  const auraRemember = useTransform(x, [10, 96], [0, 1]);
+  const auraForgot = useTransform(x, [-96, -10], [1, 0]);
 
   const enterInitial =
     enterFrom === "got"
-      ? { opacity: 0, y: 20, scale: 0.93 }
+      ? { opacity: 0, y: 34, scale: 0.86 }
       : enterFrom === "retry"
-        ? { opacity: 0, y: -12, scale: 0.965 }
-        : { opacity: 0, y: 14, scale: 0.955 };
+        ? { opacity: 0, y: -22, scale: 0.93 }
+        : { opacity: 0, y: 22, scale: 0.92 };
   const enterTransition =
     enterFrom === "got"
-      ? { type: "spring" as const, stiffness: 400, damping: 26, mass: 0.8 }
+      ? { type: "spring" as const, stiffness: 300, damping: 19, mass: 0.85 }
       : enterFrom === "retry"
-        ? { type: "spring" as const, stiffness: 290, damping: 28, mass: 0.9 }
-        : { type: "spring" as const, stiffness: 330, damping: 28, mass: 0.85 };
+        ? { type: "spring" as const, stiffness: 240, damping: 24, mass: 0.9 }
+        : { type: "spring" as const, stiffness: 300, damping: 24, mass: 0.85 };
 
   const bounce = useAnimationControls();
   const draggedRef = useRef(false);
@@ -249,8 +251,8 @@ export function StudyCard({
   const bounceCard = () => {
     if (reduce) return;
     void bounce.start({
-      scale: [1, 0.972, 1.014, 1],
-      transition: { duration: 0.36, ease: "easeOut" },
+      scale: [1, 0.962, 1.024, 1],
+      transition: { duration: 0.4, ease: "easeOut" },
     });
   };
 
