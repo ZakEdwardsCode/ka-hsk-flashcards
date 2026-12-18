@@ -95,6 +95,20 @@ export type AnswerOutcome = {
 
 export type SyncStatus = "local" | "syncing" | "synced" | "error";
 
+/** Automatic cloud backup (recovery-code based, no sign-in needed). */
+export type BackupStatus = "idle" | "saving" | "saved" | "error" | "unavailable";
+
+export type BackupInfo = {
+  /** The recovery code for this device, or null before storage is read. */
+  code: string | null;
+  status: BackupStatus;
+  lastBackedUpAt: number | null;
+};
+
+export type BackupRestoreError = "invalid_code" | "not_found" | "not_configured" | "failed";
+
+export type BackupRestoreResult = { ok: true } | { ok: false; error: BackupRestoreError };
+
 export type AuthUser = {
   id: string;
   name: string;
@@ -140,6 +154,10 @@ export type KaContextValue = {
     status: SyncStatus;
     lastSyncedAt: number | null;
   };
+  /** Automatic cloud backup of the current device's progress. */
+  backup: BackupInfo;
+  /** Replace this device's progress with the cloud copy for a recovery code. */
+  restoreBackup: (code: string) => Promise<BackupRestoreResult>;
 };
 
 export type TabKey = "today" | "bank" | "you";
