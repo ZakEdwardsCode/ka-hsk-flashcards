@@ -1,0 +1,570 @@
+/* Level picker sheet + daily-ten celebration. Both live inside #ka-frame. */
+
+/* ── Level picker ───────────────────────────────────────────── */
+
+.levelPanel {
+  padding-bottom: 0;
+}
+
+.sheetHead {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 2px 20px 12px;
+}
+
+.sheetHeadText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sheetEyebrow {
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 640;
+  font-variation-settings: "SOFT" 70, "WONK" 0;
+  font-size: 27px;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.sheetClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.sheetClose:hover {
+  border-color: var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+}
+.sheetClose:active {
+  transform: scale(0.94);
+}
+
+.levelList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 16px 8px;
+}
+
+.levelRow {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+.levelRow:hover {
+  background: var(--surface-muted);
+}
+.levelRow:active {
+  transform: scale(0.988);
+}
+.levelRowActive,
+.levelRowActive:hover {
+  background: #fffdf8;
+  border-color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.allRow {
+  background: rgba(244, 239, 228, 0.62);
+}
+.allRow:hover {
+  background: var(--surface-muted);
+}
+
+.levelNum {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1;
+}
+.levelNumActive {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fffaf1;
+}
+
+.levelInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.levelName {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.levelSub {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.levelBar {
+  display: block;
+  width: min(180px, 100%);
+  height: 4.5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(28, 42, 35, 0.09);
+}
+.levelBarFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 350ms var(--ease-out);
+}
+.levelRowActive .levelBarFill {
+  background: var(--green);
+}
+
+.levelRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.levelCount {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.levelCount strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.levelCheck {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fffaf1;
+}
+.levelChev {
+  flex: none;
+  color: var(--ink-ghost);
+}
+
+.levelFoot {
+  flex: none;
+  padding: 4px 22px 18px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+/* ── Daily celebration ──────────────────────────────────────── */
+
+.celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: max(18px, env(safe-area-inset-top, 0px)) 22px
+    calc(18px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(28, 42, 35, 0.075) 0.75px, transparent 0.75px);
+  background-size: 15px 15px;
+  container-type: size;
+  container-name: celebrate;
+}
+
+.celebrateReduced .confetti {
+  display: none;
+}
+.celebrateReduced .celebrateBadge::before {
+  animation: none;
+}
+
+.celebrateOrb {
+  position: absolute;
+  z-index: 0;
+  top: -130px;
+  right: -110px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 55%, rgba(244, 195, 79, 0.55), rgba(244, 195, 79, 0) 68%);
+  pointer-events: none;
+}
+.celebrateDots {
+  position: absolute;
+  z-index: 0;
+  left: -80px;
+  bottom: 40px;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(46, 155, 107, 0.16), rgba(46, 155, 107, 0) 68%);
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confettiPiece {
+  position: absolute;
+  top: -24px;
+  left: var(--left);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--radius);
+  background: var(--color);
+  opacity: 0;
+  animation: confettiFall var(--dur) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift), 900px, 0) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.celebrateTop {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.celebrateBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.celebrateBrandText {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.celebrateClose {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+.celebrateClose:hover {
+  background: #ffffff;
+  color: var(--ink);
+}
+.celebrateClose:active {
+  transform: scale(0.94);
+}
+
+.celebrateBody {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.5cqh, 11px);
+  padding: 8px 0 10px;
+  text-align: center;
+}
+
+.celebrateBadge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 11.5cqh, 92px);
+  height: clamp(64px, 11.5cqh, 92px);
+  margin-bottom: clamp(2px, 1.3cqh, 8px);
+  border: 1.6px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun-soft);
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 18px 28px -18px rgba(28, 42, 35, 0.5);
+}
+.celebrateBadge::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border: 1.5px dashed rgba(28, 42, 35, 0.26);
+  border-radius: 50%;
+  animation: slowSpin 26s linear infinite;
+}
+@keyframes slowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.celebrateBadgeMotif {
+  width: 76%;
+  height: 76%;
+}
+
+.celebrateEyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+
+.celebrateTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 640;
+  font-variation-settings: "SOFT" 80, "WONK" 0;
+  font-size: clamp(40px, 8.2cqh, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.celebrateSub {
+  max-width: 300px;
+  margin: 2px 0 0;
+  font-size: clamp(13px, 2.1cqh, 15px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.resultDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: clamp(4px, 1.4cqh, 10px);
+}
+.resultDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+.resultDotGot {
+  background: var(--green);
+}
+.resultDotAgain {
+  background: var(--amber);
+}
+
+.resultLegend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.resultLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legendGot,
+.legendAgain {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.legendGot {
+  background: var(--green);
+}
+.legendAgain {
+  background: var(--amber);
+}
+
+.celebrateStats {
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 318px);
+  margin-top: clamp(8px, 1.8cqh, 14px);
+  padding: clamp(9px, 1.7cqh, 13px) 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  background: rgba(255, 252, 246, 0.82);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.celebrateStat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.celebrateStatLabel {
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.celebrateStatValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(24px, 4.2cqh, 30px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.celebrateStreak svg {
+  color: var(--accent);
+}
+.celebrateStatDivider {
+  width: 1.5px;
+  margin: 4px 0;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.celebrateActions {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.celebratePrimary {
+  width: 100%;
+  max-width: 330px;
+  min-height: 54px;
+  font-size: 15.5px;
+}
+.celebrateQuiet {
+  min-height: 44px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+@container celebrate (max-height: 600px) {
+  .celebrateBody {
+    gap: 5px;
+    padding: 4px 0 6px;
+  }
+  .celebrateBadge {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 4px;
+  }
+  .celebrateTitle {
+    font-size: clamp(34px, 8.4cqh, 46px);
+  }
+  .celebrateSub {
+    line-height: 1.4;
+  }
+  .celebrateStats {
+    margin-top: 6px;
+    padding: 7px 6px;
+  }
+  .resultDots {
+    margin-top: 2px;
+  }
+}

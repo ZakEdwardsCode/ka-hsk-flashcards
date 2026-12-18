@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kǎ">
+  <rect width="64" height="64" rx="15" fill="#F4EFE4"/>
+  <circle cx="45" cy="17" r="17" fill="#F6CE63"/>
+  <g transform="rotate(-8 43 35)">
+    <rect x="28" y="14" width="30" height="39" rx="9" fill="#1C2A23"/>
+    <rect x="28" y="11" width="30" height="39" rx="9" fill="#BDE3CE" stroke="#1C2A23" stroke-width="3.2"/>
+  </g>
+  <g transform="rotate(5 32 37)">
+    <rect x="15" y="22" width="38" height="38" rx="12" fill="#1C2A23"/>
+    <rect x="12" y="17" width="38" height="38" rx="12" fill="#F05D3A" stroke="#1C2A23" stroke-width="3.4"/>
+    <text x="31" y="47" font-family="'Noto Serif SC','Songti SC','STSong',serif" font-weight="900" font-size="32" text-anchor="middle" fill="#FFF9EF">卡</text>
+  </g>
+</svg>

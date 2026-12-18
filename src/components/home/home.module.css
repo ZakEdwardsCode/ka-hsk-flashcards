@@ -1,0 +1,698 @@
+/* Today tab layout: header, daily bar, deck stage, actions, caught-up card. */
+
+.home {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px var(--page-pad) 2px;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.streakChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 13px 0 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--ink);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.streakChip:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.streakChip:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.streakIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.streakText {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.streakText strong {
+  font-weight: 800;
+}
+
+/* ── Daily goal ─────────────────────────────────────────────── */
+
+.daily {
+  flex: none;
+  margin-top: 13px;
+}
+
+.dailyTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dailyLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.goalMetTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px 3px 5px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.dailyCount {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.dailyCount strong {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.progressTrack {
+  position: relative;
+  height: 9px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(28, 42, 35, 0.09);
+  box-shadow: inset 0 1px 2px rgba(28, 42, 35, 0.08);
+}
+.progressTrackMet {
+  background: var(--green-soft);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.progressFillMet {
+  background: linear-gradient(90deg, #35a374, #1f8d61);
+}
+
+.progressCheck {
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--bg);
+  border-radius: 999px;
+  background: var(--green-deep);
+  color: #fff9ee;
+  transform: translateY(-50%);
+  box-shadow: 0 1px 2px rgba(28, 42, 35, 0.2);
+}
+
+/* ── Scope + context row ────────────────────────────────────── */
+
+.metaRow {
+  flex: none;
+  min-height: 34px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scopeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px 0 11px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(28, 42, 35, 0.1);
+}
+.scopeChip:hover {
+  border-color: var(--ink);
+  background: #ffffff;
+}
+.scopeChip:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.scopeChip svg:first-child {
+  color: var(--ink-soft);
+}
+.scopeChip svg:last-child {
+  margin-left: -1px;
+  color: var(--ink-faint);
+}
+
+.metaRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 34px;
+  min-width: 0;
+}
+
+.contextChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.contextDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+.contextDotNew {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.contextDotReview {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+
+/* ── Deck ───────────────────────────────────────────────────── */
+
+.deckArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 9px;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 398px;
+  height: 100%;
+  max-height: 472px;
+  min-height: 0;
+}
+
+.exitLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fffaf1;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px -10px rgba(28, 42, 35, 0.6);
+}
+.toast svg {
+  color: #f7cdb9;
+  flex: none;
+}
+
+/* ── Actions ────────────────────────────────────────────────── */
+
+.actionsWrap {
+  flex: none;
+  min-height: 88px;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.actionsWrap[data-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.actions {
+  width: 100%;
+  max-width: 398px;
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 10px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+.actionAgain {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.actionAgain:hover:not(:disabled) {
+  background: #ffffff;
+}
+.actionGot {
+  background: var(--green);
+  color: #fffaf1;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.actionGot:hover:not(:disabled) {
+  background: #288e61;
+}
+.actionBtn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actionIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+}
+.actionAgain .actionIcon {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+.actionGot .actionIcon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fffaf1;
+}
+
+.actionText {
+  line-height: 1;
+}
+
+.gestureHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  line-height: 1.3;
+  color: var(--ink-faint);
+  text-align: center;
+  white-space: nowrap;
+}
+.gestureHint span {
+  color: var(--ink-ghost);
+}
+
+/* ── Caught up ──────────────────────────────────────────────── */
+
+.caughtUp {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.5cqh, 9px);
+  padding: clamp(16px, 4.4cqh, 28px) 22px;
+  border: 1.6px solid var(--ink);
+  border-radius: 30px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow:
+    0 7px 0 -1px var(--ink),
+    0 30px 44px -28px rgba(28, 42, 35, 0.5);
+  container-type: size;
+  container-name: caught;
+}
+.caughtUp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(28, 42, 35, 0.16) 0.8px, transparent 0.95px);
+  background-size: 11px 11px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.caughtUp::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -110px;
+  right: -90px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 195, 79, 0.34), rgba(244, 195, 79, 0) 68%);
+  pointer-events: none;
+}
+
+.caughtUpMotif {
+  position: absolute;
+  z-index: 0;
+  right: -36px;
+  bottom: -34px;
+  width: 190px;
+  height: 190px;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.caughtUpBadge,
+.caughtUpEyebrow,
+.caughtUpTitle,
+.caughtUpText,
+.nextReview,
+.caughtUpBtn,
+.caughtUpLink {
+  position: relative;
+  z-index: 1;
+}
+
+.caughtUpBadge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(36px, 8.8cqh, 48px);
+  height: clamp(36px, 8.8cqh, 48px);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+  margin-bottom: 2px;
+}
+.caughtUpBadge svg {
+  width: clamp(16px, 4cqh, 21px);
+  height: clamp(16px, 4cqh, 21px);
+}
+
+.caughtUpEyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+
+.caughtUpTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 640;
+  font-variation-settings: "SOFT" 75, "WONK" 0;
+  font-size: clamp(28px, 8.2cqh, 38px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.caughtUpText {
+  max-width: 270px;
+  font-size: clamp(12px, 2.8cqh, 13.5px);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.nextReview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  font-size: clamp(11px, 2.5cqh, 12px);
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.nextReview svg {
+  color: var(--ink-faint);
+  flex: none;
+}
+
+.caughtUpBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(40px, 10cqh, 48px);
+  margin-top: 3px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fffaf1;
+  font-size: clamp(13px, 3cqh, 14px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.caughtUpBtn:hover {
+  background: #24362d;
+}
+
+.caughtUpLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: clamp(11px, 2.5cqh, 12.5px);
+  font-weight: 650;
+  line-height: 1;
+}
+.caughtUpLink:hover {
+  background: rgba(28, 42, 35, 0.06);
+  color: var(--ink);
+}
+
+@container caught (max-height: 360px) {
+  .caughtUp {
+    padding: 14px 18px;
+    gap: 5px;
+  }
+  .caughtUpTitle {
+    font-size: clamp(25px, 8.4cqh, 33px);
+  }
+  .caughtUpText {
+    max-width: 250px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .caughtUpBtn {
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .caughtUpLink {
+    min-height: 24px;
+    font-size: 11.5px;
+  }
+}
+
+/* ── Skeleton ───────────────────────────────────────────────── */
+
+.skBrand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.skSeal {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+}
+.skWordmark {
+  width: 42px;
+  height: 24px;
+  border-radius: 8px;
+}
+.skStreak {
+  width: 122px;
+  height: 40px;
+  border-radius: 999px;
+}
+.skLabel {
+  width: 54px;
+  height: 14px;
+  border-radius: 6px;
+}
+.skCount {
+  width: 88px;
+  height: 14px;
+  border-radius: 6px;
+}
+.skTrack {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin-top: 8px;
+  border-radius: 999px;
+}
+.skScope {
+  width: 112px;
+  height: 34px;
+  border-radius: 999px;
+}
+.skContext {
+  width: 78px;
+  height: 16px;
+  border-radius: 6px;
+}
+.skCard {
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+}
+.skAction {
+  height: 56px;
+  border-radius: 22px;
+}
+.skHint {
+  width: 216px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+/* ── Screen-reader utility ──────────────────────────────────── */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Responsive nudges ──────────────────────────────────────── */
+
+@media (max-height: 700px) {
+  .gestureHint,
+  .skHint {
+    display: none;
+  }
+  .actionsWrap {
+    min-height: 64px;
+    padding-top: 6px;
+    gap: 0;
+  }
+  .skAction {
+    height: 56px;
+  }
+}
+
+@media (max-width: 350px) {
+  .home {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .actionBtn {
+    height: 52px;
+    font-size: 14px;
+  }
+}

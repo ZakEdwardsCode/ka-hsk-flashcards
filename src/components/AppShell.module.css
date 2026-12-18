@@ -1,0 +1,428 @@
+/* App frame, desktop editorial aside, and the three-tab dock. */
+
+.shell {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(28, 42, 35, 0.075) 0.75px, transparent 0.75px);
+  background-size: 15px 15px;
+}
+
+.device {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar {
+  display: none;
+}
+
+.panel {
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Bottom dock ────────────────────────────────────────────── */
+
+.dockWrap {
+  flex: none;
+  position: relative;
+  z-index: 40;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 58%, rgba(244, 239, 228, 0));
+}
+
+.dock {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: var(--dock-height);
+  padding: 5px;
+  border: 1.5px solid var(--ink);
+  border-radius: 25px;
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--ink), 0 18px 28px -20px rgba(28, 42, 35, 0.55);
+}
+
+.navItem {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 19px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  isolation: isolate;
+  transition: color 220ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.navItem:active {
+  transform: scale(0.96);
+}
+.navItem > svg,
+.navItem > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+
+.navItemActive {
+  color: #fffaf1;
+}
+
+.navPill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 19px;
+  background: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* ── Desktop editorial panel ────────────────────────────────── */
+
+.aside {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  .shell {
+    align-items: center;
+    gap: clamp(32px, 5vw, 84px);
+    max-width: 1260px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 18px 40px;
+    overflow: hidden;
+  }
+
+  .aside {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: min(900px, calc(100dvh - 36px));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 8px 18px 12px;
+    overflow: hidden;
+  }
+
+  .asideInner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    padding-bottom: 12px;
+  }
+
+  .device {
+    flex: none;
+    width: 456px;
+    max-width: 456px;
+  }
+
+  .frame {
+    height: min(900px, calc(100dvh - 36px));
+    border: 1.5px solid var(--ink);
+    border-radius: 40px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(28, 42, 35, 0.07) 0.75px, transparent 0.75px);
+    background-size: 15px 15px;
+    box-shadow: 0 9px 0 var(--ink), 0 50px 80px -38px rgba(28, 42, 35, 0.55);
+  }
+
+  .dockWrap {
+    padding: 10px 18px 18px;
+  }
+}
+
+.asideOrbA,
+.asideOrbB {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(2px);
+}
+.asideOrbA {
+  width: 580px;
+  height: 580px;
+  right: -70px;
+  top: -120px;
+  background: radial-gradient(circle closest-side, rgba(244, 195, 79, 0.5), rgba(244, 195, 79, 0) 100%);
+}
+.asideOrbB {
+  width: 620px;
+  height: 620px;
+  left: -200px;
+  bottom: -230px;
+  background: radial-gradient(circle closest-side, rgba(240, 93, 58, 0.22), rgba(240, 93, 58, 0) 100%);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  align-self: flex-start;
+  padding: 8px 13px 8px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+}
+.kickerDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.heroTitle {
+  margin-top: 26px;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-variation-settings: "SOFT" 80, "WONK" 1, "opsz" 100;
+  font-size: clamp(66px, 6.6vw, 98px);
+  line-height: 0.93;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+
+.heroAccent {
+  position: relative;
+  display: inline-block;
+  color: var(--accent);
+  padding-right: 0.08em;
+}
+.heroAccent::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 0;
+  bottom: 0.02em;
+  height: 0.14em;
+  border-radius: 99px;
+  background: var(--sun);
+  opacity: 0.75;
+  transform: rotate(-1.2deg);
+  z-index: -1;
+}
+
+.heroLede {
+  max-width: 430px;
+  margin-top: 24px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  letter-spacing: -0.005em;
+}
+
+/* Three fanned sample cards */
+.deck {
+  position: relative;
+  height: 248px;
+  margin-top: 30px;
+  max-width: 470px;
+}
+
+.sample {
+  position: absolute;
+  width: 176px;
+  height: 218px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 24px;
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 5px 0 var(--ink), 0 22px 30px -20px rgba(28, 42, 35, 0.45);
+  transform-origin: 50% 100%;
+}
+.sample0 {
+  left: 2%;
+  top: 14px;
+  transform: rotate(-7.5deg);
+  z-index: 1;
+}
+.sample1 {
+  left: 31%;
+  top: 2px;
+  transform: rotate(2.5deg);
+  z-index: 2;
+}
+.sample2 {
+  left: 61%;
+  top: 16px;
+  transform: rotate(9.5deg);
+  z-index: 3;
+}
+
+.sampleMotif {
+  position: absolute;
+  width: 128px;
+  height: 128px;
+  right: -28px;
+  bottom: -24px;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.sampleLevel {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(255, 253, 246, 0.62);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.sampleHanzi {
+  margin-top: 20px;
+  font-family: var(--font-hanzi);
+  font-weight: 900;
+  font-size: 58px;
+  line-height: 1;
+}
+
+.samplePinyin {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: rgba(28, 42, 35, 0.78);
+}
+
+.sampleMeaning {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-weight: 580;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.deckCaption {
+  position: absolute;
+  right: 3%;
+  top: -30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-soft);
+  transform: rotate(-2deg);
+}
+.deckSpark {
+  color: var(--accent);
+  font-size: 17px;
+}
+
+.points {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  max-width: 500px;
+}
+.points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.points li span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.asideFoot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  letter-spacing: 0.01em;
+}
+.footSeal {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-hanzi);
+  font-weight: 700;
+  font-size: 13px;
+  transform: rotate(-4deg);
+}
+
+/* Medium laptop tweak */
+@media (min-width: 1080px) and (max-width: 1220px) {
+  .sample {
+    width: 150px;
+    height: 196px;
+  }
+  .sampleHanzi {
+    font-size: 46px;
+  }
+  .sample1 {
+    left: 30%;
+  }
+  .sample2 {
+    left: 59%;
+  }
+  .deck {
+    height: 226px;
+  }
+}
