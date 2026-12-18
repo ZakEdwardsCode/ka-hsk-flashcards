@@ -1,0 +1,103 @@
+name: Bootstrap repository
+
+# One-off import: unpacks the app source archive, commits it, then regenerates
+# the large learning assets (HSK word bank, audio map, 21 MP3 chunks) and
+# commits those too. Deletes itself from main in the source commit.
+on:
+  push:
+    paths:
+      - ".github/workflows/bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bootstrap
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Download source archive
+        run: |
+          curl -fsSL --retry 3 --retry-delay 5 -X POST https://temp.sh/dJpoh/ka-source.tgz -o /tmp/ka-source.tgz
+          echo "a0f9f4c0d9c0fbe963386363ef6fc880eedd9f221fbc1b26ec61ff336d0fd56a  /tmp/ka-source.tgz" | sha256sum -c -
+
+      - name: Extract source
+        run: |
+          tar -xzf /tmp/ka-source.tgz -C .
+          rm -f .github/workflows/bootstrap.yml
+          mkdir -p src/data public/audio
+
+      - name: Commit source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Kǎ app source"
+          git push origin HEAD:main
+
+  assets:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and trim HSK vocabulary
+        run: python scripts/data/fetch_vocab.py
+
+      - name: Install voice tools
+        run: |
+          python3 -m venv /tmp/ttsenv
+          /tmp/ttsenv/bin/python -m pip install --upgrade pip
+          /tmp/ttsenv/bin/pip install edge-tts==7.4.2 imageio-ffmpeg numpy
+
+      - name: Generate 5,400 Mandarin clips and chunked sprites
+        run: PY=/tmp/ttsenv/bin/python CONC=10 bash scripts/audio/build_all.sh
+
+      - name: Validate the word bank and audio bank
+        run: |
+          /tmp/ttsenv/bin/python scripts/audio/validate_audio.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          words = json.loads(Path("src/data/hsk-words.json").read_text(encoding="utf-8"))
+          audio = json.loads(Path("src/data/audio-map.json").read_text(encoding="utf-8"))
+          assert len(words) == 5400, len(words)
+          ids = {}
+          for level, entry in audio["levels"].items():
+              for chunk in entry["chunks"]:
+                  for key in chunk["clips"]:
+                      assert key not in ids, f"duplicate audio id {key}"
+                      ids[int(key)] = level
+          assert sorted(ids) == list(range(1, 5401)), "audio ids must cover 1..5400"
+          assert all(ids[w["id"]] == str(w["l"]) for w in words), "level mismatch"
+          print("Word bank + audio bank cover all 5,400 words.")
+          PY
+
+      - name: Commit generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/hsk-words.json src/data/audio-map.json public/audio
+          if git diff --cached --quiet; then
+            echo "Assets are already up to date."
+            exit 0
+          fi
+          git commit -m "Add official HSK vocabulary and generated audio"
+          git push origin HEAD:main
