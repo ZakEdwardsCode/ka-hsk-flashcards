@@ -34,7 +34,9 @@
   --amber-soft: #ffe9cf;
   --amber-ink: #844606;
   --red: #d0533f;
+  --red-deep: #b93d2b;
   --red-soft: #ffe1da;
+  --green-button: #1b7f5b;
   --blue: #3e7fb2;
   --blue-soft: #e2f0fb;
   --gold: #edb93f;
@@ -66,8 +68,8 @@
 
   /* Layout */
   --app-width: 480px;
-  --page-pad: 20px;
-  --dock-height: 68px;
+  --page-pad: 22px;
+  --dock-height: 56px;
 
   color-scheme: light;
 }
@@ -198,13 +200,13 @@ input:focus-visible,
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   line-height: 1;
 }
 .wordmark__text {
   font-family: var(--font-display);
   font-weight: 760;
-  font-size: 29px;
+  font-size: 26px;
   letter-spacing: -0.045em;
   color: var(--ink);
   transform: translateY(-1px);
@@ -257,12 +259,12 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 30px;
+  padding: 0 11px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
@@ -273,13 +275,13 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 0 24px;
+  min-height: 48px;
+  padding: 0 22px;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: #fffaf1;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   box-shadow: var(--shadow-hard);
@@ -299,11 +301,11 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 18px;
   border-radius: var(--radius-pill);
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 650;
   transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
@@ -335,17 +337,17 @@ input:focus-visible,
   overflow: hidden;
   border: 1.5px solid var(--ink);
   border-bottom: 0;
-  border-radius: 30px 30px 0 0;
+  border-radius: 28px 28px 0 0;
   background: var(--surface);
   box-shadow: 0 -18px 50px -22px rgba(15, 24, 19, 0.5);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .sheet-grip {
-  width: 40px;
-  height: 4.5px;
+  width: 36px;
+  height: 4px;
   flex: none;
-  margin: 10px auto 4px;
+  margin: 9px auto 3px;
   border-radius: 999px;
   background: rgba(28, 42, 35, 0.18);
 }

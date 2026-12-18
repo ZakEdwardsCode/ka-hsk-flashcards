@@ -256,6 +256,30 @@ export function AccountCard({ ready, auth, sync, hapticsEnabled }: AccountCardPr
 
   if (!ready) return <AccountSkeleton />;
 
+  // Without sign-in keys, keep the You tab calm and honest instead of showing
+  // account buttons that cannot work. Progress still saves on this device.
+  if (!auth.configured) {
+    return (
+      <section
+        className={cn(styles.accountCard, styles.localCard)}
+        aria-labelledby="account-title"
+      >
+        <span className={styles.localIcon} aria-hidden="true">
+          <Smartphone size={17} strokeWidth={2.2} />
+        </span>
+        <div className={styles.localBody}>
+          <p className={styles.identityKicker}>On this device</p>
+          <h2 id="account-title" className={styles.localTitle}>
+            Saved automatically
+          </h2>
+          <p className={styles.localCopy}>
+            Your bank, streak and progress stay in this app. No sign-in needed.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   if (auth.user) {
     return (
       <SignedInCard

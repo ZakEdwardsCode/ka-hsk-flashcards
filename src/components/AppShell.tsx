@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Layers, LibraryBig, UserRound } from "lucide-react";
 
 import { BankView } from "@/components/bank/BankView";
+import { unlockAudio } from "@/lib/audio";
 import { CardMotif } from "@/components/CardMotif";
 import { HomeExperience } from "@/components/home/HomeExperience";
 import { ProfileView } from "@/components/profile/ProfileView";
@@ -33,6 +34,28 @@ const SAMPLE_CARDS = [
 export function AppShell() {
   const [tab, setTab] = useState<TabKey>("today");
   const go = (next: TabKey) => setTab(next);
+
+  // Unlock Web Audio inside the first real touch or key press. This is what
+  // lets iPhone Safari and the installed app play clips on every later tap.
+  useEffect(() => {
+    let done = false;
+    const unlock = () => {
+      if (done) return;
+      done = true;
+      unlockAudio();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("touchstart", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("touchstart", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+    return () => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("touchstart", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+  }, []);
 
   return (
     <div className={styles.shell}>
@@ -138,7 +161,7 @@ export function AppShell() {
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     ) : null}
-                    <Icon size={19} strokeWidth={2.2} aria-hidden="true" />
+                    <Icon size={17} strokeWidth={2.2} aria-hidden="true" />
                     <span>{label}</span>
                   </button>
                 );

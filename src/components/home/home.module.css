@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 12px var(--page-pad) 2px;
+  padding: 14px var(--page-pad) 2px;
 }
 
 /* ── Header ─────────────────────────────────────────────────── */
@@ -17,16 +17,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
 .streakChip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 13px 0 6px;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 11px 0 5px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: var(--surface);
@@ -49,15 +56,15 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent-deep);
 }
 
 .streakText {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 650;
   letter-spacing: -0.005em;
   line-height: 1;
@@ -72,7 +79,7 @@
 
 .daily {
   flex: none;
-  margin-top: 13px;
+  margin-top: 15px;
 }
 
 .dailyTop {
@@ -85,8 +92,8 @@
 .dailyLabel {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 12.5px;
   font-weight: 750;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -97,11 +104,11 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 3px 7px 3px 5px;
+  padding: 3px 6px 3px 5px;
   border-radius: 999px;
   background: var(--green-soft);
   color: var(--green-deep);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.035em;
   line-height: 1;
@@ -109,7 +116,7 @@
 }
 
 .dailyCount {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 550;
   color: var(--ink-faint);
   white-space: nowrap;
@@ -117,13 +124,13 @@
 }
 .dailyCount strong {
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 800;
 }
 
 .progressTrack {
   position: relative;
-  height: 9px;
+  height: 7px;
   margin-top: 8px;
   border-radius: 999px;
   background: rgba(28, 42, 35, 0.09);
@@ -150,8 +157,8 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
   border: 1.5px solid var(--bg);
   border-radius: 999px;
   background: var(--green-deep);
@@ -164,7 +171,7 @@
 
 .metaRow {
   flex: none;
-  min-height: 34px;
+  min-height: 30px;
   margin-top: 12px;
   display: flex;
   align-items: center;
@@ -175,14 +182,14 @@
 .scopeChip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 10px 0 11px;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px 0 10px;
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: -0.005em;
   line-height: 1;
@@ -209,7 +216,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-height: 34px;
+  min-height: 30px;
   min-width: 0;
 }
 
@@ -217,7 +224,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 650;
   letter-spacing: -0.005em;
   color: var(--ink-soft);
@@ -226,8 +233,8 @@
 
 .contextDot {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
 }
 .contextDotNew {
@@ -248,15 +255,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 0 9px;
+  padding: 12px 0 12px;
 }
 
 .stage {
   position: relative;
   width: 100%;
-  max-width: 398px;
+  max-width: 372px;
   height: 100%;
-  max-height: 472px;
+  max-height: 442px;
   min-height: 0;
 }
 
@@ -269,16 +276,47 @@
   will-change: transform, opacity;
 }
 
+/* ── Swipe burst: sparks that fly as the card leaves ────────── */
+
+.burst {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.burstRing {
+  position: absolute;
+  inset: 3%;
+  border-radius: 30px;
+  pointer-events: none;
+}
+.burstRingGot {
+  border: 2.5px solid rgba(46, 155, 107, 0.85);
+  box-shadow: 0 0 0 5px rgba(46, 155, 107, 0.16);
+}
+.burstRingForgot {
+  border: 2.5px solid rgba(208, 83, 63, 0.82);
+  box-shadow: 0 0 0 5px rgba(208, 83, 63, 0.14);
+}
+
+.spark {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
 .toast {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
   border-radius: 999px;
   background: var(--ink);
   color: #fffaf1;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 650;
   letter-spacing: -0.005em;
   line-height: 1;
@@ -294,12 +332,12 @@
 
 .actionsWrap {
   flex: none;
-  min-height: 88px;
-  padding-top: 8px;
+  min-height: 72px;
+  padding-top: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .actionsWrap[data-hidden="true"] {
   visibility: hidden;
@@ -308,24 +346,24 @@
 
 .actions {
   width: 100%;
-  max-width: 398px;
+  max-width: 340px;
   display: grid;
-  grid-template-columns: 1fr 1.08fr;
-  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
 }
 
 .actionBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 56px;
-  padding: 0 14px;
+  gap: 7px;
+  height: 48px;
+  padding: 0 10px;
   border: 1.5px solid var(--ink);
-  border-radius: 22px;
-  font-size: 15px;
+  border-radius: 16px;
+  font-size: 13.5px;
   font-weight: 750;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   line-height: 1;
   transition:
     transform 160ms var(--ease-out),
@@ -333,28 +371,28 @@
     background-color 160ms ease,
     opacity 160ms ease;
 }
-.actionAgain {
-  background: var(--surface);
-  color: var(--ink);
+.actionForgot {
+  background: var(--red-deep);
+  color: #fffaf1;
   box-shadow: 0 3px 0 var(--ink);
 }
-.actionAgain:hover:not(:disabled) {
-  background: #ffffff;
+.actionForgot:hover:not(:disabled) {
+  background: #a83525;
 }
 .actionGot {
-  background: var(--green);
+  background: var(--green-button);
   color: #fffaf1;
   box-shadow: 0 3px 0 var(--ink);
 }
 .actionGot:hover:not(:disabled) {
-  background: #288e61;
+  background: #166d4e;
 }
 .actionBtn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 0 0 var(--ink);
 }
 .actionBtn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -362,15 +400,9 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 27px;
-  height: 27px;
+  width: 23px;
+  height: 23px;
   border-radius: 999px;
-}
-.actionAgain .actionIcon {
-  background: var(--amber-soft);
-  color: var(--amber-ink);
-}
-.actionGot .actionIcon {
   background: rgba(255, 255, 255, 0.2);
   color: #fffaf1;
 }
@@ -382,8 +414,8 @@
 .gestureHint {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 11px;
   font-weight: 550;
   letter-spacing: 0.005em;
   line-height: 1.3;
@@ -410,12 +442,12 @@
   gap: clamp(5px, 1.5cqh, 9px);
   padding: clamp(16px, 4.4cqh, 28px) 22px;
   border: 1.6px solid var(--ink);
-  border-radius: 30px;
+  border-radius: 28px;
   background: var(--surface);
   text-align: center;
   box-shadow:
-    0 7px 0 -1px var(--ink),
-    0 30px 44px -28px rgba(28, 42, 35, 0.5);
+    0 6px 0 -1px var(--ink),
+    0 26px 40px -26px rgba(28, 42, 35, 0.5);
   container-type: size;
   container-name: caught;
 }
@@ -599,59 +631,59 @@
   gap: 9px;
 }
 .skSeal {
-  width: 35px;
-  height: 35px;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
 }
 .skWordmark {
-  width: 42px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   border-radius: 8px;
 }
 .skStreak {
-  width: 122px;
-  height: 40px;
+  width: 104px;
+  height: 34px;
   border-radius: 999px;
 }
 .skLabel {
-  width: 54px;
-  height: 14px;
+  width: 50px;
+  height: 13px;
   border-radius: 6px;
 }
 .skCount {
-  width: 88px;
-  height: 14px;
+  width: 82px;
+  height: 13px;
   border-radius: 6px;
 }
 .skTrack {
   display: block;
   width: 100%;
-  height: 9px;
+  height: 7px;
   margin-top: 8px;
   border-radius: 999px;
 }
 .skScope {
-  width: 112px;
-  height: 34px;
+  width: 100px;
+  height: 30px;
   border-radius: 999px;
 }
 .skContext {
-  width: 78px;
-  height: 16px;
+  width: 74px;
+  height: 14px;
   border-radius: 6px;
 }
 .skCard {
   width: 100%;
   height: 100%;
-  border-radius: 30px;
+  border-radius: 28px;
 }
 .skAction {
-  height: 56px;
-  border-radius: 22px;
+  height: 48px;
+  border-radius: 16px;
 }
 .skHint {
-  width: 216px;
-  height: 12px;
+  width: 204px;
+  height: 11px;
   border-radius: 6px;
 }
 
@@ -677,22 +709,22 @@
     display: none;
   }
   .actionsWrap {
-    min-height: 64px;
-    padding-top: 6px;
+    min-height: 54px;
+    padding-top: 4px;
     gap: 0;
   }
   .skAction {
-    height: 56px;
+    height: 46px;
   }
 }
 
 @media (max-width: 350px) {
   .home {
-    padding-left: 14px;
-    padding-right: 14px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
   .actionBtn {
-    height: 52px;
-    font-size: 14px;
+    height: 46px;
+    font-size: 12.5px;
   }
 }

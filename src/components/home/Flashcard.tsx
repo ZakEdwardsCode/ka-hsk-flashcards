@@ -65,9 +65,9 @@ function CardTop({
             <i />
           </span>
         ) : soundOn ? (
-          <Volume2 size={17} strokeWidth={2.25} />
+          <Volume2 size={15} strokeWidth={2.25} />
         ) : (
-          <VolumeX size={17} strokeWidth={2.25} />
+          <VolumeX size={15} strokeWidth={2.25} />
         )}
       </span>
     </div>
@@ -182,8 +182,10 @@ export type StudyCardProps = {
   soundOn: boolean;
   hapticsOn: boolean;
   disabled?: boolean;
+  /** How the previous card was answered, so the new card can settle in kind. */
+  enterFrom?: Answer | null;
   onPlay: (word: WordEntry) => void;
-  onCommit: (result: Answer, fromX?: number) => void;
+  onCommit: (result: Answer, fromX?: number, velocity?: number) => void;
   onFlipChange?: (flipped: boolean) => void;
 };
 
@@ -197,6 +199,7 @@ export function StudyCard({
   soundOn,
   hapticsOn,
   disabled = false,
+  enterFrom = null,
   onPlay,
   onCommit,
   onFlipChange,
@@ -204,15 +207,32 @@ export function StudyCard({
   const [flipped, setFlipped] = useState(false);
   const reduce = useReducedMotion() ?? false;
   const x = useMotionValue(0);
-  const rotateZ = useTransform(x, [-260, 0, 260], [-7, 0, 7]);
+  const tilt = useTransform(x, [-280, -140, 0, 140, 280], [-11, -5.5, 0, 5.5, 11]);
+  const lift = useTransform(x, [-170, 0, 170], [1.03, 1, 1.03]);
 
-  const againOpacity = useTransform(x, [-140, -36, 0], [1, 0.9, 0]);
-  const againScale = useTransform(x, [-140, -36, 0], [1, 0.88, 0.72]);
-  const gotOpacity = useTransform(x, [0, 36, 140], [0, 0.9, 1]);
-  const gotScale = useTransform(x, [0, 36, 140], [0.72, 0.88, 1]);
+  const forgotOpacity = useTransform(x, [-120, -34, 0], [1, 0.84, 0]);
+  const forgotScale = useTransform(x, [-120, -34, 0], [1.04, 0.9, 0.7]);
+  const rememberedOpacity = useTransform(x, [0, 34, 120], [0, 0.84, 1]);
+  const rememberedScale = useTransform(x, [0, 34, 120], [0.7, 0.9, 1.04]);
+  const auraRemember = useTransform(x, [14, 120], [0, 1]);
+  const auraForgot = useTransform(x, [-120, -14], [1, 0]);
+
+  const enterInitial =
+    enterFrom === "got"
+      ? { opacity: 0, y: 20, scale: 0.93 }
+      : enterFrom === "retry"
+        ? { opacity: 0, y: -12, scale: 0.965 }
+        : { opacity: 0, y: 14, scale: 0.955 };
+  const enterTransition =
+    enterFrom === "got"
+      ? { type: "spring" as const, stiffness: 400, damping: 26, mass: 0.8 }
+      : enterFrom === "retry"
+        ? { type: "spring" as const, stiffness: 290, damping: 28, mass: 0.9 }
+        : { type: "spring" as const, stiffness: 330, damping: 28, mass: 0.85 };
 
   const bounce = useAnimationControls();
   const draggedRef = useRef(false);
+  const armedRef = useRef<-1 | 0 | 1>(0);
   const dragResetTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -252,19 +272,29 @@ export function StudyCard({
   };
 
   const ariaLabel = flipped
-    ? `${word.h}, ${word.p}. ${word.e}. Tap again to hear it. Swipe left to retry, or right if you remember.`
-    : `Flashcard ${word.h}, ${word.p}. Tap to hear the word and reveal the meaning. Swipe left to retry, or right if you remember.`;
+    ? `${word.h}, ${word.p}. ${word.e}. Tap again to hear it. Swipe left if you forgot it, or right if you remembered.`
+    : `Flashcard ${word.h}, ${word.p}. Tap to hear the word and reveal the meaning. Swipe left if you forgot it, or right if you remembered.`;
 
   return (
     <motion.div
       className={cn(styles.dragLayer, disabled && styles.disabled)}
-      style={{ x, rotate: rotateZ }}
+      style={{ x, rotate: tilt }}
       drag={disabled ? false : "x"}
       dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.84}
+      dragElastic={0.86}
       dragMomentum={false}
       onDragStart={() => {
         draggedRef.current = true;
+        armedRef.current = 0;
+      }}
+      onDrag={(_, info) => {
+        // A tiny tick as the stamp crosses the point of no return.
+        const offset = info.offset.x;
+        const next: -1 | 0 | 1 = offset > 56 ? 1 : offset < -56 ? -1 : 0;
+        if (next === armedRef.current) return;
+        armedRef.current = next;
+        if (next === 1) vibrate("tickGot", hapticsOn);
+        else if (next === -1) vibrate("tickRetry", hapticsOn);
       }}
       onDragEnd={(_, info) => {
         if (dragResetTimer.current) window.clearTimeout(dragResetTimer.current);
@@ -272,15 +302,18 @@ export function StudyCard({
           draggedRef.current = false;
         }, 140);
 
+        const wasArmed = armedRef.current !== 0;
+        armedRef.current = 0;
         if (disabled) return;
         const offset = info.offset.x;
         const velocity = info.velocity.x;
-        if (offset > 84 || velocity > 520) onCommit("got", offset);
-        else if (offset < -84 || velocity < -520) onCommit("retry", offset);
+        if (offset > 76 || velocity > 500) onCommit("got", offset, velocity);
+        else if (offset < -76 || velocity < -500) onCommit("retry", offset, velocity);
+        else if (wasArmed) vibrate("tap", hapticsOn);
       }}
-      initial={reduce ? false : { opacity: 0, y: 16, scale: 0.955 }}
+      initial={reduce ? false : enterInitial}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 330, damping: 28, mass: 0.85 }}
+      transition={reduce ? { duration: 0.01 } : enterTransition}
     >
       <motion.div
         className={styles.bounceLayer}
@@ -300,25 +333,38 @@ export function StudyCard({
           }
         }}
       >
-        <CardSurface word={word} flipped={flipped} playing={playing} soundOn={soundOn} />
-
-        <div className={cn(styles.stampWrap, styles.stampAgainWrap)} aria-hidden="true">
+        <motion.div className={styles.tiltLayer} style={{ scale: lift }}>
           <motion.span
-            className={cn(styles.stamp, styles.stampAgain)}
-            style={{ opacity: againOpacity, scale: againScale }}
-          >
-            Again
-          </motion.span>
-        </div>
-
-        <div className={cn(styles.stampWrap, styles.stampGotWrap)} aria-hidden="true">
+            className={cn(styles.aura, styles.auraRemember)}
+            style={{ opacity: auraRemember }}
+            aria-hidden="true"
+          />
           <motion.span
-            className={cn(styles.stamp, styles.stampGot)}
-            style={{ opacity: gotOpacity, scale: gotScale }}
-          >
-            Got it
-          </motion.span>
-        </div>
+            className={cn(styles.aura, styles.auraForgot)}
+            style={{ opacity: auraForgot }}
+            aria-hidden="true"
+          />
+
+          <CardSurface word={word} flipped={flipped} playing={playing} soundOn={soundOn} />
+
+          <div className={cn(styles.stampWrap, styles.stampForgotWrap)} aria-hidden="true">
+            <motion.span
+              className={cn(styles.stamp, styles.stampForgot)}
+              style={{ opacity: forgotOpacity, scale: forgotScale }}
+            >
+              Forgot it
+            </motion.span>
+          </div>
+
+          <div className={cn(styles.stampWrap, styles.stampRememberedWrap)} aria-hidden="true">
+            <motion.span
+              className={cn(styles.stamp, styles.stampRemembered)}
+              style={{ opacity: rememberedOpacity, scale: rememberedScale }}
+            >
+              Remembered
+            </motion.span>
+          </div>
+        </motion.div>
       </motion.div>
     </motion.div>
   );

@@ -230,7 +230,7 @@ export function WordDetailSheet({
           <div className={styles.statGrid}>
             <div className={styles.stat}>
               <span className={`${styles.statValue} ${styles.statValueGreen}`}>{p.correct}</span>
-              <span className={styles.statLabel}>Got it</span>
+              <span className={styles.statLabel}>Remembered</span>
             </div>
             <div className={styles.stat}>
               <span className={`${styles.statValue} ${styles.statValueAmber}`}>{p.wrong}</span>

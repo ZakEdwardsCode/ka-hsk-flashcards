@@ -337,12 +337,17 @@ describe("playWord — browser fallback and haptics", () => {
     const vibrateSpy = vi.fn(() => true);
     vi.stubGlobal("navigator", { vibrate: vibrateSpy });
     const haptics = await import("@/lib/haptics");
+    haptics.vibrate("tickGot");
+    expect(vibrateSpy).toHaveBeenLastCalledWith(7);
     haptics.vibrate("got");
-    expect(vibrateSpy).toHaveBeenLastCalledWith([10, 32, 16]);
+    expect(vibrateSpy).toHaveBeenLastCalledWith([8, 22, 10, 22, 26]);
+    haptics.vibrate("retry");
+    expect(vibrateSpy).toHaveBeenLastCalledWith([24, 44, 34]);
     haptics.vibrate("goal");
-    expect(vibrateSpy).toHaveBeenLastCalledWith([12, 36, 12, 36, 26]);
+    expect(vibrateSpy).toHaveBeenLastCalledWith([12, 34, 12, 34, 14, 40, 42]);
     haptics.vibrate("retry", false);
-    expect(vibrateSpy).toHaveBeenCalledTimes(2);
+    expect(vibrateSpy).toHaveBeenLastCalledWith(0);
+    expect(vibrateSpy).toHaveBeenCalledTimes(5);
 
     vi.stubGlobal("navigator", {});
     expect(() => haptics.vibrate("flip")).not.toThrow();

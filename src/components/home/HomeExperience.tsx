@@ -11,10 +11,12 @@ import {
   Flame,
   Layers,
   RotateCcw,
+  X,
 } from "lucide-react";
 
 import { Wordmark } from "@/components/Brand";
 import { CardMotif } from "@/components/CardMotif";
+import { InstallGuide } from "@/components/InstallGuide";
 import { useKa } from "@/components/providers/KaProvider";
 import { playWord, preloadLevel, stopAudio } from "@/lib/audio";
 import { cn } from "@/lib/cn";
@@ -41,9 +43,94 @@ type ExitingCard = {
   flipped: boolean;
   dir: 1 | -1;
   fromX: number;
+  velocity: number;
 };
 
 type ToastState = { id: number } | null;
+
+type Spark = {
+  left: number;
+  top: number;
+  x: number;
+  y: number;
+  size: number;
+  bar?: boolean;
+  rotate: number;
+  duration: number;
+  delay: number;
+  color: string;
+};
+
+// Remembered: bright sparks that lift up and to the right.
+const GOT_SPARKS: Spark[] = [
+  { left: 52, top: 34, x: 54, y: -72, size: 10, rotate: 120, duration: 0.5, delay: 0, color: "#2e9b6b" },
+  { left: 44, top: 48, x: 96, y: -24, size: 7, bar: true, rotate: 70, duration: 0.46, delay: 0.02, color: "#edb93f" },
+  { left: 60, top: 28, x: 112, y: -92, size: 8, rotate: 200, duration: 0.56, delay: 0.03, color: "#0e5f49" },
+  { left: 50, top: 60, x: 132, y: 18, size: 6, rotate: 180, duration: 0.5, delay: 0.05, color: "#f4c34f" },
+  { left: 66, top: 46, x: 160, y: -44, size: 9, rotate: 220, duration: 0.52, delay: 0.01, color: "#2e9b6b" },
+  { left: 38, top: 36, x: 38, y: -108, size: 6, rotate: 140, duration: 0.54, delay: 0.04, color: "#f4c34f" },
+  { left: 58, top: 66, x: 84, y: 74, size: 7, bar: true, rotate: 240, duration: 0.5, delay: 0.06, color: "#0e5f49" },
+  { left: 70, top: 30, x: 70, y: -128, size: 5, rotate: 160, duration: 0.6, delay: 0.02, color: "#2e9b6b" },
+  { left: 46, top: 24, x: 24, y: -58, size: 5, rotate: 100, duration: 0.42, delay: 0.03, color: "#fffcf6" },
+];
+
+// Forgot it: heavier, warmer pieces that drop down and to the left.
+const FORGOT_SPARKS: Spark[] = [
+  { left: 48, top: 48, x: 48, y: 64, size: 9, rotate: 120, duration: 0.46, delay: 0, color: "#d0533f" },
+  { left: 56, top: 56, x: 88, y: 92, size: 7, bar: true, rotate: 80, duration: 0.5, delay: 0.02, color: "#db8a28" },
+  { left: 42, top: 58, x: 68, y: 38, size: 6, rotate: 180, duration: 0.42, delay: 0.04, color: "#d0533f" },
+  { left: 60, top: 40, x: 118, y: 128, size: 8, rotate: 200, duration: 0.54, delay: 0.03, color: "#c84223" },
+  { left: 48, top: 64, x: 36, y: 110, size: 5, rotate: 160, duration: 0.5, delay: 0.05, color: "#db8a28" },
+  { left: 38, top: 44, x: 54, y: 76, size: 6, rotate: 140, duration: 0.52, delay: 0.01, color: "#8a5a3a" },
+];
+
+const GOT_EASE: [number, number, number, number] = [0.18, 0.89, 0.32, 1];
+const FORGOT_EASE: [number, number, number, number] = [0.45, 0, 0.9, 0.62];
+
+function SwipeBurst({ dir, reduce }: { dir: 1 | -1; reduce: boolean }) {
+  if (reduce) return null;
+  const sparks = dir === 1 ? GOT_SPARKS : FORGOT_SPARKS;
+
+  return (
+    <div className={styles.burst} aria-hidden="true">
+      <motion.span
+        className={cn(
+          styles.burstRing,
+          dir === 1 ? styles.burstRingGot : styles.burstRingForgot,
+        )}
+        initial={{ opacity: 0, scale: 0.86 }}
+        animate={{ opacity: [0, 0.8, 0], scale: [0.86, 1.12] }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      />
+      {sparks.map((spark, index) => (
+        <motion.span
+          key={index}
+          className={cn(styles.spark, spark.bar && styles.sparkBar)}
+          style={{
+            left: `${spark.left}%`,
+            top: `${spark.top}%`,
+            width: spark.size,
+            height: spark.bar ? spark.size * 2.6 : spark.size,
+            background: spark.color,
+          }}
+          initial={{ x: 0, y: 0, scale: 0.4, opacity: 0, rotate: 0 }}
+          animate={{
+            x: spark.x * dir,
+            y: spark.y,
+            scale: [0.4, 1.05, 0.5],
+            opacity: [0, 1, 0],
+            rotate: spark.rotate * dir,
+          }}
+          transition={{
+            duration: spark.duration,
+            delay: spark.delay,
+            ease: "easeOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 function scopeLabel(scope: Scope): string {
   return scope === "all" ? "All levels" : (LEVEL_LABELS[scope] ?? `HSK ${scope}`);
@@ -162,6 +249,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
   const [celebrationOpen, setCelebrationOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
   const [exiting, setExiting] = useState<ExitingCard | null>(null);
+  const [lastResult, setLastResult] = useState<Answer | null>(null);
 
   const flippedRef = useRef(false);
   const busyRef = useRef(false);
@@ -224,7 +312,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
       () => {
         setExiting((cur) => (cur && cur.uid === uid ? null : cur));
       },
-      reduce ? 150 : 300,
+      reduce ? 140 : 340,
     );
     return () => window.clearTimeout(timer);
   }, [exiting, reduce]);
@@ -288,7 +376,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
   }, []);
 
   const commit = useCallback(
-    (result: Answer, fromX = 0) => {
+    (result: Answer, fromX = 0, velocity = 0) => {
       if (busyRef.current || !currentWord) return;
       busyRef.current = true;
 
@@ -305,7 +393,9 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
         flipped: flippedRef.current,
         dir,
         fromX,
+        velocity,
       });
+      setLastResult(result);
       flippedRef.current = false;
       setRound((value) => value + 1);
       answer(result);
@@ -350,7 +440,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
     vibrate("tap", hapticsRef.current);
   }, [markCelebrated]);
 
-  // Keyboard shortcuts: ← retry, → got it, Space/Enter taps the card.
+  // Keyboard shortcuts: ← forgot it, → remembered, Space/Enter taps the card.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!loaded || !currentWord || exiting || levelOpen || celebrationOpen) return;
@@ -402,33 +492,42 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
     Math.round(Math.min(1, daily.pct) * 100),
   );
   const showActions = Boolean(currentWord);
+  const exitBoost = exiting
+    ? Math.min(1, Math.max(0, (Math.abs(exiting.velocity) - 520) / 1500))
+    : 0;
+  const exitDuration = reduce
+    ? 0.12
+    : (exiting?.dir === 1 ? 0.28 : 0.33) * (1 - 0.18 * exitBoost);
 
   return (
     <>
       <div className={styles.home}>
         <header className={styles.header}>
-          <Wordmark size={35} />
-          <button
-            type="button"
-            className={styles.streakChip}
-            onClick={() => onNavigate?.("you")}
-            aria-label={
-              streak > 0
-                ? `${streak} day streak. Open your progress`
-                : "Start your streak. Open your progress"
-            }
-          >
-            <span className={styles.streakIcon} aria-hidden="true">
-              <Flame size={15} strokeWidth={2.2} fill="currentColor" />
-            </span>
-            {streak > 0 ? (
-              <span className={styles.streakText}>
-                <strong className="tabular">{streak}</strong> day streak
+          <Wordmark size={32} />
+          <div className={styles.headerActions}>
+            <InstallGuide />
+            <button
+              type="button"
+              className={styles.streakChip}
+              onClick={() => onNavigate?.("you")}
+              aria-label={
+                streak > 0
+                  ? `${streak} day streak. Open your progress`
+                  : "Start your streak. Open your progress"
+              }
+            >
+              <span className={styles.streakIcon} aria-hidden="true">
+                <Flame size={13} strokeWidth={2.2} fill="currentColor" />
               </span>
-            ) : (
-              <span className={styles.streakText}>Start streak</span>
-            )}
-          </button>
+              {streak > 0 ? (
+                <span className={styles.streakText}>
+                  <strong className="tabular">{streak}</strong> day streak
+                </span>
+              ) : (
+                <span className={styles.streakText}>Start streak</span>
+              )}
+            </button>
+          </div>
         </header>
 
         <section className={styles.daily} aria-label="Daily card goal">
@@ -542,6 +641,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
                 soundOn={state.settings.sound}
                 hapticsOn={state.settings.haptics}
                 disabled={Boolean(exiting) || celebrationOpen || levelOpen}
+                enterFrom={lastResult}
                 onPlay={requestPlay}
                 onCommit={commit}
                 onFlipChange={handleFlipChange}
@@ -564,7 +664,8 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
                     ? { opacity: 1 }
                     : {
                         x: exiting.fromX,
-                        rotate: exiting.fromX * 0.055,
+                        y: 0,
+                        rotate: exiting.fromX * 0.05,
                         opacity: 1,
                         scale: 1,
                       }
@@ -572,15 +673,31 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
                 animate={
                   reduce
                     ? { opacity: 0 }
-                    : {
-                        x: exiting.dir * 560,
-                        rotate: exiting.dir * 19,
-                        opacity: 0,
-                        scale: 0.985,
-                      }
+                    : exiting.dir === 1
+                      ? {
+                          // Remembered: a light, fast launch up and to the right.
+                          x: 640,
+                          y: -24,
+                          rotate: 17,
+                          opacity: 0,
+                          scale: 1.035,
+                        }
+                      : {
+                          // Forgot it: a heavier drop down and to the left.
+                          x: -560,
+                          y: 28,
+                          rotate: -19,
+                          opacity: 0,
+                          scale: 0.94,
+                        }
                 }
                 transition={
-                  reduce ? { duration: 0.12 } : { duration: 0.25, ease: [0.4, 0, 1, 1] }
+                  reduce
+                    ? { duration: 0.12 }
+                    : {
+                        duration: exitDuration,
+                        ease: exiting.dir === 1 ? GOT_EASE : FORGOT_EASE,
+                      }
                 }
               >
                 <CardSurface
@@ -589,6 +706,7 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
                   soundOn={state.settings.sound}
                   snapshot
                 />
+                <SwipeBurst dir={exiting.dir} reduce={reduce} />
               </motion.div>
             ) : null}
           </div>
@@ -602,15 +720,15 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
           <div className={styles.actions}>
             <button
               type="button"
-              className={cn(styles.actionBtn, styles.actionAgain)}
+              className={cn(styles.actionBtn, styles.actionForgot)}
               onClick={() => commit("retry")}
               disabled={!canAnswer}
-              aria-label="Again — I did not remember. Swipe left."
+              aria-label="Forgot it — I did not remember. Swipe left."
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <RotateCcw size={17} strokeWidth={2.6} />
+                <X size={15} strokeWidth={2.9} />
               </span>
-              <span className={styles.actionText}>Again</span>
+              <span className={styles.actionText}>Forgot it</span>
             </button>
 
             <button
@@ -618,27 +736,27 @@ export function HomeExperience({ onNavigate }: { onNavigate?: (tab: TabKey) => v
               className={cn(styles.actionBtn, styles.actionGot)}
               onClick={() => commit("got")}
               disabled={!canAnswer}
-              aria-label="Got it — I remember. Swipe right."
+              aria-label="Remembered — I remember. Swipe right."
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <Check size={18} strokeWidth={2.9} />
+                <Check size={15} strokeWidth={2.9} />
               </span>
-              <span className={styles.actionText}>Got it</span>
+              <span className={styles.actionText}>Remembered</span>
             </button>
           </div>
           <p className={styles.gestureHint} aria-hidden="true">
-            Swipe left to retry <span>·</span> right if you remember
+            Swipe left if you forgot it <span>·</span> right if you remembered
           </p>
         </div>
 
         <span className={styles.srOnly} role="status" aria-live="polite">
-                      {exiting
-              ? exiting.dir === 1
-                ? `${exiting.word.h} added to your bank.`
-                : `${exiting.word.h} will come back soon.`
-              : currentWord
-                ? `Card ${currentWord.h}, ${currentWord.p}.`
-                : "All caught up."}
+          {exiting
+            ? exiting.dir === 1
+              ? `${exiting.word.h} remembered and added to your bank.`
+              : `${exiting.word.h} forgotten. It will come back soon.`
+            : currentWord
+              ? `Card ${currentWord.h}, ${currentWord.p}.`
+              : "All caught up."}
         </span>
       </div>
 

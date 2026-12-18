@@ -10,11 +10,13 @@ Open the app and a card is already waiting: **爱 ài — to love**.
 
 - **All 5,400 official words through HSK 6** — hanzi, pinyin, English meaning and an example
   sentence, in official list order. New learners start at word 1 and work all the way through.
-- **A real Mandarin voice** — every word has a natural `zh-CN-XiaoxiaoNeural` voice clip. Tap a
-  card to hear it and reveal the meaning. No runtime voice API key is needed: audio is pre-generated
-  into 21 small MP3 chunks (about 22 MB total).
-- **Swipe to remember** — tap to flip and listen, swipe right for “Got it”, swipe left for “Again”.
-  Buttons and keyboard arrows do the same thing. Light haptics fire on supported devices.
+- **A real Mandarin voice** — every word has a natural `zh-CN-XiaoxiaoNeural` voice clip. Tap a card
+  to hear it and reveal the meaning. No runtime voice API key is needed: audio is pre-generated
+  into 21 small MP3 chunks (about 22 MB total). On iPhone, the app claims a playback audio session
+  so clips play even when the ring/silent switch is on, and unlocks audio on the first tap.
+- **Swipe to remember** — tap to flip and listen. Swipe right for **Remembered** (green), swipe
+  left for **Forgot it** (red). Each choice has its own motion, color and spark burst; buttons and
+  keyboard arrows do the same thing. Haptics fire on Android browsers that support vibration.
 - **A dynamic word bank** — words move through **Learning → Remembered → Mastered**. One correct
   answer turns a word standard green. Three correct answers in a row unlock Mastered, but mastered
   words still come back for spaced checks. Miss one and it drops back to Learning and returns soon.
@@ -26,11 +28,15 @@ Open the app and a card is already waiting: **爱 ài — to love**.
 - **Three tabs** — **Today** (the card deck), **Bank** (search, filter and inspect every word you
   have met, with a per-word mastery sheet), **You** (streak, stats, seven-day chart, HSK journey,
   settings, account and data credit).
-- **Installable PWA** — manifest, maskable icons, standalone display and a service worker that
-  keeps the shell and already-heard audio available offline. On iPhone: Share → Add to Home Screen.
-  On Android/Chrome: “Install app”.
-- **Local-first accounts** — you can play immediately as a guest (saved in `localStorage`). Sign in
-  with Google or Apple to sync your whole bank, streak and stats across devices.
+- **Installable home-screen app** — manifest, maskable icons, an Apple touch icon, standalone
+  display and a service worker that keeps the shell and already-heard audio available offline. The
+  **Install** pill on Today opens a short guide: on iPhone, open the site in Safari, tap Share →
+  Add to Home Screen, then Add. On Android/Chrome, tap **Install app**. The installed app opens
+  full screen with the Kǎ icon. On iPhone it keeps its own card progress, separate from Safari, so
+  install first and keep learning inside the app.
+- **Local-first accounts** — you can play immediately as a guest (saved in `localStorage`). When
+  Clerk keys are configured, sign in with Google or Apple to sync your whole bank, streak and stats
+  across devices. Without keys the You tab simply shows that progress is saved on this device.
 
 ## Quick start
 
@@ -51,8 +57,8 @@ npm run build && npm start # production build
 
 ## Turn on Google + Apple sign-in and cloud save
 
-Both are optional. Without keys the app runs in local guest mode and the sign-in buttons explain
-that cloud sign-in is not connected yet.
+Both are optional. Without keys the app runs in local guest mode and the You tab shows a quiet
+“Saved automatically” card instead of sign-in buttons.
 
 ### 1. Clerk — Google and Apple sign-in
 
@@ -132,7 +138,9 @@ Full attribution is also shown in the app under **You → footer**.
 - **No chart or UI kit** — the interface, icons' compositions and charts are hand-built.
 - **Clerk 7** for optional OAuth (`src/proxy.ts`, `src/app/sso-callback`, `src/components/providers`).
 - **Neon serverless Postgres** for optional sync (`src/app/api/progress/route.ts`).
-- **Web Audio** for gapless slices from chunked MP3 sprites, with `speechSynthesis` fallback.
+- **Web Audio** for gapless slices from chunked MP3 sprites, with `speechSynthesis` fallback and
+  the iOS Audio Session API (`navigator.audioSession.type = "playback"`).
+- **Install guide** (`useInstall`, `InstallGuide`) for the home-screen flow on iOS and Chromium.
 - **Vitest** for progress rules and audio-engine smoke tests.
 
 ```
@@ -147,7 +155,7 @@ src/
     Sheet.tsx           shared bottom sheet (portalled inside the app frame)
     Brand.tsx, CardMotif.tsx
   data/                 hsk-words.json (5,400 words), audio-map.json (chunk timings)
-  lib/                  progress.ts, vocab.ts, audio.ts, haptics.ts, theme.ts, storage.ts
+  lib/                  progress.ts, vocab.ts, audio.ts, haptics.ts, useInstall.ts, theme.ts, storage.ts
   scripts/
     data/fetch_vocab.py rebuild the trimmed word bank from the CC BY source
     audio/              generate clips, build chunked sprites, validate audio
@@ -156,9 +164,9 @@ src/
 
 ### Spaced retest rules
 
-- `Got it`: +1 correct, streak +1, mastery becomes **Remembered** at streak 1–2 and **Mastered** at
-  streak 3+. Next check in 1, 3, 7, 16, 35, 75, 150 days for streak 1..7+.
-- `Again`: +1 wrong, streak resets to 0, mastery drops to **Learning**, next check in about
+- `Remembered`: +1 correct, streak +1, mastery becomes **Remembered** at streak 1–2 and
+  **Mastered** at streak 3+. Next check in 1, 3, 7, 16, 35, 75, 150 days for streak 1..7+.
+- `Forgot it`: +1 wrong, streak resets to 0, mastery drops to **Learning**, next check in about
   10 minutes; it also comes back later in the current session.
 - A word enters the bank on its first answer. Every answer is logged in the local-day record used
   for the daily goal, streak and seven-day chart.
@@ -186,10 +194,10 @@ buffer around 23 MB on a phone.
 
 ## Notes
 
-- Haptics use the Vibration API (Android Chrome and other supporting browsers). iOS Safari does not
-  expose vibration to web apps, so cards remain silent to the touch there — sound and visuals still
-  react.
-- When Clerk/Neon keys are absent, sign-in is intentionally disabled instead of faking an account;
-  everything else works and saves locally.
+- Haptics use the Vibration API (Android Chrome and other supporting browsers). iPhones do not
+  expose vibration to web apps, even when installed to the Home Screen, so haptics are silent there;
+  the color halo, stamps, sparks and sound still react on every swipe.
+- When Clerk/Neon keys are absent, sign-in is hidden instead of faking an account; everything else
+  works and saves locally. The installed iPhone app has its own storage, separate from Safari.
 - The voice clips cover headwords. Example sentences are on the card for reading; the speaker
   button repeats the word.

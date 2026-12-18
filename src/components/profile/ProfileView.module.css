@@ -5,7 +5,7 @@
 
 .page {
   width: 100%;
-  padding: 26px 20px 30px;
+  padding: 24px var(--page-pad) 32px;
   color: var(--ink);
 }
 
@@ -44,19 +44,19 @@
 }
 
 .title {
-  margin: 7px 0 0 -2px;
+  margin: 6px 0 0 -2px;
   font-family: var(--font-display);
   font-weight: 620;
   font-variation-settings: "SOFT" 80, "WONK" 1;
-  font-size: 58px;
+  font-size: 52px;
   line-height: 0.94;
   letter-spacing: -0.05em;
   color: var(--ink);
 }
 
 .subtitle {
-  margin-top: 9px;
-  font-size: 14px;
+  margin-top: 8px;
+  font-size: 13.5px;
   line-height: 1.45;
   letter-spacing: -0.004em;
   color: var(--ink-soft);
@@ -66,13 +66,53 @@
 
 .accountCard {
   position: relative;
-  margin-top: 16px;
-  padding: 17px 17px 15px;
+  margin-top: 14px;
+  padding: 15px 15px 13px;
   overflow: hidden;
   border: 1.5px solid var(--line-strong);
-  border-radius: 26px;
+  border-radius: 24px;
   background: var(--surface);
   box-shadow: 0 3px 0 rgba(28, 42, 35, 0.07), var(--shadow-lift);
+}
+
+/* Local-only card shown when cloud sign-in is not configured. */
+.localCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 15px;
+}
+.localIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  box-shadow: 0 2px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+.localBody {
+  min-width: 0;
+}
+.localTitle {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-variation-settings: "SOFT" 70;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.localCopy {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
 }
 
 .accountCard::before {
@@ -107,7 +147,7 @@
   font-family: var(--font-display);
   font-weight: 610;
   font-variation-settings: "SOFT" 70;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.1;
   letter-spacing: -0.032em;
   color: var(--ink);
@@ -123,8 +163,8 @@
 .oauthStack {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin-top: 15px;
+  gap: 8px;
+  margin-top: 13px;
 }
 
 .oauthButton {
@@ -134,11 +174,11 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 50px;
+  min-height: 46px;
   padding: 0 16px;
   border: 1.5px solid transparent;
-  border-radius: 16px;
-  font-size: 14.5px;
+  border-radius: 15px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.006em;
   line-height: 1.1;
@@ -406,8 +446,8 @@
   margin-top: 15px;
 }
 .skButton {
-  height: 50px;
-  border-radius: 16px;
+  height: 46px;
+  border-radius: 15px;
 }
 
 /* ── Streak hero ────────────────────────────────────────────── */
@@ -447,7 +487,7 @@
 .streakBody {
   position: relative;
   z-index: 1;
-  padding: 16px 17px 15px;
+  padding: 15px 16px 14px;
 }
 
 .streakTop {
@@ -510,7 +550,7 @@
   font-family: var(--font-display);
   font-weight: 620;
   font-variation-settings: "SOFT" 85, "WONK" 1;
-  font-size: clamp(56px, 17vw, 68px);
+  font-size: clamp(50px, 15.5vw, 60px);
   line-height: 0.95;
   letter-spacing: -0.055em;
   color: #fff8ec;
@@ -520,7 +560,7 @@
 .streakUnit {
   font-family: var(--font-display);
   font-weight: 540;
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: #fff8ec;
@@ -530,8 +570,8 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
-  margin: 15px 0 0;
-  padding: 13px 0 0;
+  margin: 13px 0 0;
+  padding: 11px 0 0;
   list-style: none;
   border-top: 1px solid rgba(255, 248, 236, 0.13);
 }
@@ -555,8 +595,8 @@
 .weekCircle {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border: 1.5px solid transparent;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.065);
@@ -644,18 +684,18 @@
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  gap: 9px;
+  margin-top: 10px;
 }
 
 .statTile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 102px;
-  padding: 12px 13px 11px;
+  gap: 8px;
+  min-height: 88px;
+  padding: 11px 12px 10px;
   border: 1.5px solid var(--line);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: 0 2px 0 rgba(28, 42, 35, 0.05);
 }
@@ -705,7 +745,7 @@
   font-family: var(--font-display);
   font-weight: 620;
   font-variation-settings: "SOFT" 70;
-  font-size: 34px;
+  font-size: 30px;
   line-height: 0.95;
   letter-spacing: -0.045em;
   color: var(--ink);

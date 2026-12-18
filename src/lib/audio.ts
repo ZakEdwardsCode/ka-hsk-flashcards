@@ -68,6 +68,25 @@ let sharedContext: AudioContext | null = null;
 let decodeContext: OfflineAudioContext | null = null;
 let activePlay: ActivePlay | null = null;
 let playToken = 0;
+let unlocked = false;
+
+type AudioSessionNavigator = Navigator & { audioSession?: { type?: string } };
+
+/**
+ * iPhones mute Web Audio when the ring/silent switch is on. Declaring the
+ * page's audio as media playback (Safari 16.4+) lets word clips play anyway.
+ * Safe no-op everywhere else, including Chrome and Firefox.
+ */
+function preferPlaybackSession(): void {
+  if (typeof navigator === "undefined") return;
+  const session = (navigator as AudioSessionNavigator).audioSession;
+  if (!session) return;
+  try {
+    if (session.type !== "playback") session.type = "playback";
+  } catch {
+    /* The Audio Session API is an optional enhancement. */
+  }
+}
 
 // Tiny, SSR-safe index derived from the manifest: every word id points at the
 // chunk that contains its clip, and each level knows its first chunk for preload.
@@ -114,6 +133,7 @@ const abortHandlers = new WeakMap<AbortSignal, () => void>();
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
+  preferPlaybackSession();
   if (sharedContext && sharedContext.state !== "closed") return sharedContext;
   const Ctor =
     window.AudioContext ??
@@ -335,6 +355,7 @@ function speakWithBrowser(
   const Utterance = window.SpeechSynthesisUtterance;
   if (!synth || !Utterance) return { ok: false, source: "none" };
 
+  preferPlaybackSession();
   try {
     const utterance = new Utterance(word.h);
     utterance.lang = "zh-CN";
@@ -399,6 +420,36 @@ function speakWithBrowser(
 /* ── Public API ─────────────────────────────────────────────── */
 
 /**
+ * Call synchronously inside the first real tap or key press. It claims the
+ * audio session for playback and starts a one-sample silent buffer so iOS
+ * unlocks Web Audio for every later tap, including in the installed app.
+ */
+export function unlockAudio(): void {
+  if (typeof window === "undefined") return;
+  preferPlaybackSession();
+  const context = getAudioContext();
+  if (!context) return;
+  if (context.state === "suspended") {
+    try {
+      void context.resume().catch(() => undefined);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (unlocked) return;
+  unlocked = true;
+  try {
+    const buffer = context.createBuffer(1, 1, 24000);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.start(0);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
  * Plays the Mandarin word. Resolves once playback has started (or once the
  * fallback decided it cannot start). onStart/onEnd fire exactly once for a
  * started clip, including when it is stopped by a newer call or stopAudio().
@@ -408,6 +459,9 @@ export async function playWord(
   options: PlayWordOptions = {},
 ): Promise<PlayWordResult> {
   if (typeof window === "undefined") return { ok: false, source: "none" };
+
+  // Must run in the tap call stack, before any fetch or decode await.
+  preferPlaybackSession();
 
   const signal = options.signal;
   if (signal?.aborted) return { ok: false, source: "none" };

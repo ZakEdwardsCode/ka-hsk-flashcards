@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "Kǎ",
   },
+  // Next emits mobile-web-app-capable; iOS also reads the apple-prefixed tag
+  // for standalone launches in older Safari versions.
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
   icons: {
     icon: [
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
