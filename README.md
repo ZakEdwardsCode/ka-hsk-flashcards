@@ -34,7 +34,7 @@ keeps saving on the device, with the backup card hidden.
   sentence, in official list order. New learners start at word 1 and work all the way through.
 - **A real Mandarin voice** — every word has a natural `zh-CN-XiaoxiaoNeural` voice clip. Tap a card
   to hear it and reveal the meaning. No runtime voice API key is needed: audio is pre-generated
-  into 21 small MP3 chunks (about 35 MB total). On iPhone, the app claims a playback audio session
+  into 38 small MP3 chunks (about 31 MB total). On iPhone, the app claims a playback audio session
   so clips play even when the ring/silent switch is on, and unlocks audio on the first tap.
 - **Swipe to remember** — tap to flip and listen. Swipe right for **Remembered** (green), swipe
   left for **Forgot it** (red). Each choice has its own motion, color and spark burst; buttons and
@@ -76,7 +76,7 @@ saved on the device.
 ```bash
 npm run typecheck          # strict TypeScript
 npm test                   # 65 progress, spaced-repetition and backup-code tests
-npx vitest run --config scripts/audio/vitest.audio.config.mts   # 6 audio engine tests
+npx vitest run --config scripts/audio/vitest.audio.config.mts   # 15 audio engine tests
 npm run build && npm start # production build
 ```
 
@@ -147,8 +147,10 @@ OAuth credentials for both providers.
   published by the Center for Language Education and Cooperation (CLEC), 2025, in force from July
   2026. English definitions, examples, topic tags and derived fields belong to that dataset.
 - **Audio:** generated with Microsoft Edge neural TTS voice `zh-CN-XiaoxiaoNeural` at rate `-4%`.
-  Polyphonic characters and neutral-tone particles use the checked-in pronunciation map
-  (`scripts/audio/pronunciation-map.json`) so each word is read with the right sounds and tones.
+  Polyphonic characters, wrong citation-tone readings and neutral-tone particles or words use the
+  checked-in pronunciation map (`scripts/audio/pronunciation-map.json`): verified homophone swaps
+  plus carrier phrases cut with calibrated `WordBoundary` timings, so each word is read with the
+  right sounds and tones.
   The generation scripts live in `scripts/audio/`. Edge TTS is an unofficial client for Microsoft's
   online voice service; for a commercial launch, regenerate the clips with a licensed Azure Speech
   voice using the same scripts (the clip cache makes this a drop-in change).
@@ -218,8 +220,8 @@ bash scripts/audio/build_all.sh          # resumable; clips cached by word id
 /tmp/ttsenv/bin/python scripts/audio/validate_audio.py
 ```
 
-Audio chunk limits are ≤ 300 clips and ≤ 240 seconds per MP3, which keeps the largest decoded
-buffer around 23 MB on a phone.
+Audio chunk limits are ≤ 150 clips and ≤ 120 seconds per MP3, which keeps the largest decoded
+buffer around 11.5 MB on a phone.
 
 ## Notes
 
