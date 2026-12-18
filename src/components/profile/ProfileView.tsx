@@ -34,6 +34,7 @@ import type { TabKey } from "@/lib/types";
 import { TOTAL_WORDS, VOCAB_META } from "@/lib/vocab";
 
 import { AccountCard } from "./AccountCard";
+import { BackupCard } from "./BackupCard";
 import styles from "./ProfileView.module.css";
 
 type ProfileViewProps = {
@@ -246,6 +247,8 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
           sync={sync}
           hapticsEnabled={hapticsOn}
         />
+
+        <BackupCard now={now} />
 
         {/* ── Streak hero ─────────────────────────────────────── */}
         <section className={styles.streakCard} aria-labelledby="streak-heading">
