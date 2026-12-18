@@ -13,6 +13,13 @@ import {
 
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import {
+  BACKUP_ENDPOINT,
+  generateBackupCode,
+  normalizeBackupCode,
+  readStoredBackupCode,
+  writeStoredBackupCode,
+} from "@/lib/backup";
+import {
   applyAnswer,
   createDefaultState,
   markCelebrated as markCelebratedState,
@@ -30,6 +37,9 @@ import type {
   Answer,
   AppSettings,
   AppState,
+  BackupInfo,
+  BackupRestoreResult,
+  BackupStatus,
   KaContextValue,
   Scope,
   SyncStatus,
@@ -116,6 +126,9 @@ export function KaProvider({ children }: { children: ReactNode }) {
   const [now, setNow] = useState(0);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [backupCode, setBackupCode] = useState<string | null>(null);
+  const [backupStatus, setBackupStatus] = useState<BackupStatus>("idle");
+  const [lastBackedUpAt, setLastBackedUpAt] = useState<number | null>(null);
 
   const stateRef = useRef<AppState>(state);
   const loadedRef = useRef(false);
@@ -138,6 +151,15 @@ export function KaProvider({ children }: { children: ReactNode }) {
   const inFlightRef = useRef(false);
   const cloudDisabledRef = useRef(false);
   const flushCloudRef = useRef<() => Promise<void>>(async () => {});
+
+  const backupCodeRef = useRef<string | null>(null);
+  const backupTimerRef = useRef<number | null>(null);
+  const backupDirtyRef = useRef(false);
+  const backupInFlightRef = useRef(false);
+  const backupDisabledRef = useRef(false);
+  /** Bumped on restore so stale uploads from before the restore are ignored. */
+  const backupEpochRef = useRef(0);
+  const backupFlushRef = useRef<() => Promise<void>>(async () => {});
 
   /* ── View / queue helpers ──────────────────────────────────── */
 
@@ -260,6 +282,111 @@ export function KaProvider({ children }: { children: ReactNode }) {
     flushCloudRef.current = flushCloudUpload;
   }, [flushCloudUpload]);
 
+  /* ── Automatic cloud backup (recovery code, no sign-in) ────── */
+
+  const flushBackupUpload = useCallback(async (): Promise<void> => {
+    const code = backupCodeRef.current;
+    if (
+      !code ||
+      backupDisabledRef.current ||
+      !backupDirtyRef.current ||
+      backupInFlightRef.current
+    ) {
+      return;
+    }
+
+    const epoch = backupEpochRef.current;
+    const snapshot = stateRef.current;
+    backupDirtyRef.current = false;
+    backupInFlightRef.current = true;
+    setBackupStatus("saving");
+
+    let status = 0;
+    try {
+      const response = await fetch(BACKUP_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, state: snapshot }),
+        cache: "no-store",
+      });
+      status = response.status;
+    } catch {
+      status = 0;
+    }
+
+    if (epoch !== backupEpochRef.current) return;
+    backupInFlightRef.current = false;
+    if (backupCodeRef.current !== code) return;
+
+    if (status >= 200 && status < 300) {
+      setLastBackedUpAt(Date.now());
+      if (backupDirtyRef.current) {
+        setBackupStatus("saving");
+        if (backupTimerRef.current !== null) window.clearTimeout(backupTimerRef.current);
+        backupTimerRef.current = window.setTimeout(() => {
+          backupTimerRef.current = null;
+          void backupFlushRef.current();
+        }, CLOUD_RETRY_DELAY_MS);
+      } else {
+        setBackupStatus("saved");
+      }
+      return;
+    }
+
+    if (status === 503) {
+      // This deployment has no backup database: keep playing locally.
+      backupDisabledRef.current = true;
+      backupDirtyRef.current = false;
+      setBackupStatus("unavailable");
+      return;
+    }
+
+    backupDirtyRef.current = true;
+    setBackupStatus("error");
+  }, []);
+
+  useEffect(() => {
+    backupFlushRef.current = flushBackupUpload;
+  }, [flushBackupUpload]);
+
+  const scheduleBackup = useCallback((delay: number = CLOUD_WRITE_DELAY_MS) => {
+    if (!backupCodeRef.current || backupDisabledRef.current) return;
+    backupDirtyRef.current = true;
+    setBackupStatus("saving");
+    if (backupTimerRef.current !== null) window.clearTimeout(backupTimerRef.current);
+    backupTimerRef.current = window.setTimeout(() => {
+      backupTimerRef.current = null;
+      void backupFlushRef.current();
+    }, delay);
+  }, []);
+
+  // Each device gets one recovery code, stored beside its progress.
+  useEffect(() => {
+    let code = readStoredBackupCode();
+    if (!code) {
+      code = generateBackupCode();
+      writeStoredBackupCode(code);
+    }
+    backupCodeRef.current = code;
+    setBackupCode(code);
+    return () => {
+      if (backupTimerRef.current !== null) {
+        window.clearTimeout(backupTimerRef.current);
+        backupTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Upload progress that was saved before backup existed as soon as the app loads.
+  useEffect(() => {
+    if (!loaded) return;
+    if (!backupCodeRef.current || backupDisabledRef.current) return;
+    const current = stateRef.current;
+    if (current.totalAnswered > 0 || Object.keys(current.words).length > 0) {
+      scheduleBackup(500);
+    }
+  }, [loaded, scheduleBackup]);
+
   /* ── Local mutations ───────────────────────────────────────── */
 
   const commitLocal = useCallback(
@@ -268,6 +395,7 @@ export function KaProvider({ children }: { children: ReactNode }) {
       stateRef.current = next;
       setState(next);
       queueLocalWrite(next);
+      scheduleBackup();
       if (identityRef.current && !cloudDisabledRef.current) {
         if (identityStatusRef.current === "ready") {
           scheduleCloudFlush();
@@ -276,7 +404,7 @@ export function KaProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [queueLocalWrite, scheduleCloudFlush],
+    [queueLocalWrite, scheduleBackup, scheduleCloudFlush],
   );
 
   const answer = useCallback(
@@ -408,6 +536,81 @@ export function KaProvider({ children }: { children: ReactNode }) {
 
     commitLocal(next);
   }, [commitLocal]);
+
+  const restoreBackup = useCallback(
+    async (input: string): Promise<BackupRestoreResult> => {
+      const code = normalizeBackupCode(input);
+      if (!code) return { ok: false, error: "invalid_code" };
+
+      backupEpochRef.current += 1;
+      let response: Response;
+      try {
+        response = await fetch(BACKUP_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+          cache: "no-store",
+        });
+      } catch {
+        return { ok: false, error: "failed" };
+      }
+
+      let body: unknown = null;
+      try {
+        body = (await response.json()) as unknown;
+      } catch {
+        body = null;
+      }
+
+      if (response.status === 503) return { ok: false, error: "not_configured" };
+      if (!response.ok || !isRecord(body)) return { ok: false, error: "failed" };
+      if (body.state === null || body.state === undefined) {
+        return { ok: false, error: "not_found" };
+      }
+
+      const restored = sanitizeState(body.state, Date.now());
+      if (!restored) return { ok: false, error: "failed" };
+
+      // Stop any upload for the old code before switching to the restored one.
+      if (backupTimerRef.current !== null) {
+        window.clearTimeout(backupTimerRef.current);
+        backupTimerRef.current = null;
+      }
+      backupInFlightRef.current = false;
+      backupDirtyRef.current = false;
+      backupDisabledRef.current = false;
+      backupCodeRef.current = code;
+      writeStoredBackupCode(code);
+      setBackupCode(code);
+      setBackupStatus("saved");
+      setLastBackedUpAt(Date.now());
+
+      retryHoldRef.current = null;
+      queueRef.current = [];
+      setRetryQueue([]);
+      showState(restored, [], Date.now());
+
+      // Save the restored state locally and drop any pending older local write.
+      if (persistTimerRef.current !== null) {
+        window.clearTimeout(persistTimerRef.current);
+        persistTimerRef.current = null;
+      }
+      pendingWriteRef.current = null;
+      revisionRef.current += 1;
+      writeStoredState(storageKeyFor(identityRef.current), restored);
+
+      if (
+        identityRef.current &&
+        identityStatusRef.current === "ready" &&
+        !cloudDisabledRef.current
+      ) {
+        scheduleCloudFlush();
+      }
+
+      return { ok: true };
+    },
+    [scheduleCloudFlush, showState],
+  );
 
   /* ── Identity initialization + cloud reconciliation ────────── */
 
@@ -683,6 +886,24 @@ export function KaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const flushOnExit = () => {
       flushLocalWrite();
+      const backupCode = backupCodeRef.current;
+      if (backupCode && backupDirtyRef.current && !backupDisabledRef.current) {
+        try {
+          const backupPayload = JSON.stringify({ code: backupCode, state: stateRef.current });
+          if (
+            backupPayload.length <= BEACON_MAX_BYTES &&
+            typeof navigator !== "undefined" &&
+            typeof navigator.sendBeacon === "function"
+          ) {
+            navigator.sendBeacon(
+              BACKUP_ENDPOINT,
+              new Blob([backupPayload], { type: "application/json" }),
+            );
+          }
+        } catch {
+          /* Best effort only; the debounced backup still owns normal saves. */
+        }
+      }
       if (!identityRef.current || cloudDisabledRef.current || !dirtyRef.current) return;
       try {
         const payload = JSON.stringify({ state: stateRef.current });
@@ -703,6 +924,13 @@ export function KaProvider({ children }: { children: ReactNode }) {
     };
     const onOnline = () => {
       setNow(Date.now());
+      if (
+        backupCodeRef.current &&
+        backupDirtyRef.current &&
+        !backupDisabledRef.current
+      ) {
+        void backupFlushRef.current();
+      }
       if (
         identityRef.current &&
         identityStatusRef.current === "ready" &&
@@ -747,6 +975,11 @@ export function KaProvider({ children }: { children: ReactNode }) {
     [syncStatus, lastSyncedAt],
   );
 
+  const backup = useMemo<BackupInfo>(
+    () => ({ code: backupCode, status: backupStatus, lastBackedUpAt }),
+    [backupCode, backupStatus, lastBackedUpAt],
+  );
+
   const value = useMemo<KaContextValue>(
     () => ({
       state,
@@ -761,6 +994,8 @@ export function KaProvider({ children }: { children: ReactNode }) {
       resetProgress,
       auth,
       sync,
+      backup,
+      restoreBackup,
     }),
     [
       state,
@@ -775,6 +1010,8 @@ export function KaProvider({ children }: { children: ReactNode }) {
       resetProgress,
       auth,
       sync,
+      backup,
+      restoreBackup,
     ],
   );
 
