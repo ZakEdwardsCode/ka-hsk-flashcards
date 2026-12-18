@@ -2,7 +2,7 @@ name: Bootstrap repository
 
 # One-off import: unpacks the app source archive, commits it, then regenerates
 # the large learning assets (HSK word bank, audio map, 21 MP3 chunks) and
-# commits those too. Deletes itself from main in the source commit.
+# commits those too. Workflow files are added separately with a user token.
 on:
   push:
     paths:
@@ -31,7 +31,7 @@ jobs:
       - name: Extract source
         run: |
           tar -xzf /tmp/ka-source.tgz -C .
-          rm -f .github/workflows/bootstrap.yml
+          rm -rf .github/workflows
           mkdir -p src/data public/audio
 
       - name: Commit source
