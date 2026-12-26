@@ -1,32 +1,20 @@
-# Kǎ — HSK flashcards
+<h1 align="center">Kǎ</h1>
 
-**One card at a time.** A small, joyful flashcard game for learning Mandarin through the official
-HSK 3.0 vocabulary (levels 1–6, 5,400 words). No XP, no clutter — just cards, real Mandarin audio,
-smart retests and a daily streak.
+<p align="center"><a href="https://ka-hsk-flashcards-4jntww.freebuff.site"><img src="docs/images/banner.webp" alt="Kǎ flashcards on a phone" width="100%"></a></p>
 
-Open the app and a card is already waiting: **爱 ài — to love**.
+<p align="center"><b>Learn Mandarin one card at a time. 5,400 words, a real voice and no clutter.</b></p>
 
-## Live app
+<p align="center"><a href="https://ka-hsk-flashcards-4jntww.freebuff.site">▶ Open the app</a> &nbsp;·&nbsp; works on any phone or computer</p>
 
-**https://ka-hsk-flashcards-4jntww.freebuff.site** — the permanent address for the app and for the
-installed iPhone home-screen icon. Publish every update to this same address (Freebuff Sites,
-production environment). Never share temporary preview links or unclaimed Vercel test deployments
-as the app link: they expire, and an icon added from one stops working when it does. An installed
-home-screen icon is tied to the address it was installed from, so moving an icon means removing it
-and adding it again from the new address.
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/images/card.webp" alt="See it"><br><b>See it</b><br>The character and its pinyin.</td>
+<td width="33%" align="center"><img src="docs/images/meaning.webp" alt="Hear it"><br><b>Hear it</b><br>Tap for the voice, the meaning and an example.</td>
+<td width="33%" align="center"><img src="docs/images/bank.webp" alt="Keep it"><br><b>Keep it</b><br>Words you have met live in your bank.</td>
+</tr>
+</table>
 
-### Automatic cloud backup
-
-Progress is backed up to the cloud automatically while you play — no account and no keys. Each
-device gets a recovery code (`KA-XXXX-XXXX-XXXX`) shown in **You → Cloud backup**. The app saves
-your cards, streak and stats to the site's D1 database right after every answer (and when you
-leave the app). If the home-screen icon or phone is lost, install the app from the same address
-and tap **Restore progress** in the You tab, then enter your code. Keep the code somewhere safe.
-
-Only a SHA-256 hash of the code is stored in the database (`ka_backups` table, created on first
-use). The code is the only key to the backup, so anyone with the code can restore it — treat it
-like a password. On other hosts without a D1 `DB` binding the API returns 503 and the app simply
-keeps saving on the device, with the backup card hidden.
+Swipe right if you remembered, left if you forgot. Forgotten words come back in the same session. Remembered ones return after 1, 3, 7, 16, 35, 75 and then 150 days, so you spend your time on the words you find hard.
 
 ## What is in the app
 
@@ -234,3 +222,25 @@ expose vibration to web apps, even when installed to the Home Screen, so haptics
   bring progress into the other one (the backup updates after each answer).
 - The voice clips cover headwords. Example sentences are on the card for reading; the speaker
   button repeats the word.
+
+## Hosting and updates
+
+**https://ka-hsk-flashcards-4jntww.freebuff.site** — the permanent address for the app and for the
+installed iPhone home-screen icon. Publish every update to this same address (Freebuff Sites,
+production environment). Never share temporary preview links or unclaimed Vercel test deployments
+as the app link: they expire, and an icon added from one stops working when it does. An installed
+home-screen icon is tied to the address it was installed from, so moving an icon means removing it
+and adding it again from the new address.
+
+### Automatic cloud backup
+
+Progress is backed up to the cloud automatically while you play — no account and no keys. Each
+device gets a recovery code (`KA-XXXX-XXXX-XXXX`) shown in **You → Cloud backup**. The app saves
+your cards, streak and stats to the site's D1 database right after every answer (and when you
+leave the app). If the home-screen icon or phone is lost, install the app from the same address
+and tap **Restore progress** in the You tab, then enter your code. Keep the code somewhere safe.
+
+Only a SHA-256 hash of the code is stored in the database (`ka_backups` table, created on first
+use). The code is the only key to the backup, so anyone with the code can restore it — treat it
+like a password. On other hosts without a D1 `DB` binding the API returns 503 and the app simply
+keeps saving on the device, with the backup card hidden.
